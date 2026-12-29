@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { recentFeats } from '../cosmos/milestones';
+import type { Occurrence } from '../cosmos/schedule';
 import { PIXEL, useCosmos, type Rehearsal } from '../cosmos/useCosmos';
 import type { GlobalLevel } from '../missions/level';
 import { Planet } from '../planets/Planet';
@@ -63,7 +64,7 @@ function draw(canvas: HTMLCanvasElement, w: number, h: number, nodes: { x: numbe
 }
 
 /** Cada app es un planeta que se desarrolla con su actividad. Al elegirlo se abre su ficha. */
-export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel }) {
+export function Galaxy({ worlds, level, onEvent }: { worlds: World[]; level: GlobalLevel; onEvent: (current: Occurrence | null) => void }) {
   const { activity, rewards, settings, today } = useHub();
   const routes = useMemo(
     () => tradeRoutes(worlds.slice(0, MAX_WORLDS).map((w) => ({ appId: w.app.appId, stage: w.colony.stage, active: w.linked && w.drift === null && w.resting === null })), activity, today),
@@ -111,7 +112,8 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
     const p = toPixels(n);
     return { id: n.world.app.appId, x: p.x / PIXEL, y: p.y / PIXEL, r: (15 + Math.min(n.world.colony.stage, 4)) * zoom };
   });
-  useCosmos(back, front, { ...size, planets, keep: { x: CENTER.x / 100, y: CENTER.y / 100 } }, choice !== 'off' && !LAB, feats, rehearsal);
+  const current = useCosmos(back, front, { ...size, planets, keep: { x: CENTER.x / 100, y: CENTER.y / 100 } }, choice !== 'off' && !LAB, feats, rehearsal);
+  useEffect(() => onEvent(current), [current, onEvent]);
   const layer = { width: Math.ceil(size.w / PIXEL), height: Math.ceil(size.h / PIXEL), 'aria-hidden': true, className: 'pointer-events-none absolute top-0 left-0 [image-rendering:pixelated]', style: { width: Math.ceil(size.w / PIXEL) * PIXEL, height: Math.ceil(size.h / PIXEL) * PIXEL } };
   const partners = (routes.get(openId) ?? []).slice(0, 2).map((p) => ({ ...p, name: worlds.find((w) => w.app.appId === p.appId)!.app.name }));
   const selected = nodes.find((n) => n.world.app.appId === openId);

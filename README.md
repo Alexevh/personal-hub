@@ -4,7 +4,7 @@ Un centro de control para mis aplicaciones personales. Cada una es un planeta qu
 
 **[Abrir Personal Hub](https://alexevh.github.io/personal-hub/)**
 
-![Pantalla principal: cinco planetas en distintas etapas alrededor del nivel global, una nebulosa de paso, con las misiones en curso a la derecha](docs/img/primer-radiante.png)
+![Pantalla principal: cinco planetas en distintas etapas alrededor del nivel global, una nebulosa de paso, con las misiones en curso y el texto sobre la nebulosa a la derecha](docs/img/primer-radiante.png)
 
 No tiene servidor ni cuentas, y no envía nada a ningún lado. Todo queda en el navegador. Las capturas usan datos inventados.
 
@@ -48,7 +48,7 @@ Desde los 1200 puntos, las naves mercantes viajan a otros planetas. Eligen los q
 
 ![Seis momentos del mapa: una nave nodriza, una anomalía gravitacional, una supernova, una escaramuza, un cometa y un desfile](docs/img/acontecimientos.png)
 
-Cada tanto pasa algo en el mapa: un convoy, una persecución, un cometa, una nebulosa, un portal. Hay 52 tipos, con variantes, y cada uno dura entre 1 y 15 minutos. Hay uno solo por vez, con pausas en el medio.
+Cada tanto pasa algo en el mapa: un convoy, una persecución, un cometa, una nebulosa, un portal. Hay 52 tipos, con variantes, y cada uno dura entre 1 y 15 minutos. Hay uno solo por vez, con pausas en el medio. Mientras dura, un texto debajo de las misiones cuenta qué es.
 
 Algunos celebran una misión cumplida o un logro reciente y salen del planeta de esa aplicación. Ninguno cambia los planetas ni suma puntos. En Configuración se pueden dejar todos, solo los casuales o ninguno.
 

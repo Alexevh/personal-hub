@@ -1,6 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
+import type { Occurrence } from '../cosmos/schedule';
 import { formatDay } from '../events/days';
+import { EventNote } from './EventNote';
 import { Galaxy } from './Galaxy';
 import { Meter } from './ui';
 import { remaining, type DashboardData } from './useDashboard';
@@ -10,12 +12,13 @@ const ProjectionChart = lazy(() => import('./ProjectionChart'));
 /** El Primer Radiante: la galaxia, las crisis en curso y la curva de lo que viene. */
 export function RadiantCenter({ data }: { data: DashboardData }) {
   const { worlds, open, missions, level, curve, figures, due, today } = data;
+  const [event, setEvent] = useState<Occurrence | null>(null);
   const lost = worlds.filter((w) => w.drift !== null);
   return (
     <>
       <p className="font-math text-lg text-muted italic">Proyección del {formatDay(today, "d 'de' MMMM 'de' yyyy")}</p>
       <div className="grid grid-cols-1 gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
-        <Galaxy worlds={worlds} level={level} />
+        <Galaxy worlds={worlds} level={level} onEvent={setEvent} />
         <aside className="divide-y divide-line">
           <div className="flex items-baseline justify-between pb-2"><h2 className="text-xl">Crisis en curso</h2><Link to="/misiones" className="text-muted hover:text-brass">Ver misiones</Link></div>
           {open.slice(0, 3).map((m) => (
@@ -31,6 +34,7 @@ export function RadiantCenter({ data }: { data: DashboardData }) {
             <article key={w.app.appId} className="py-3.5"><h3 className="text-lg text-danger">Desviación: {w.app.name}</h3><p className="text-muted">Sin actividad hace {w.drift} días.</p></article>
           ))}
           {due.length > 0 && <p className="py-3.5"><Link to="/respaldos" className="text-muted hover:text-brass">{due.length === 1 ? '1 aplicación sin' : `${due.length} aplicaciones sin`} respaldo al día</Link></p>}
+          <EventNote occurrence={event} origin={worlds.find((w) => w.app.appId === event?.home)?.app.name} />
         </aside>
       </div>
       <section>

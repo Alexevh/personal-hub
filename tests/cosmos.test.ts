@@ -3,6 +3,7 @@ import { CATALOG, perform, typeOf } from '../src/cosmos/catalog';
 import { celebrates, recentFeats } from '../src/cosmos/milestones';
 import { Paint } from '../src/cosmos/paint';
 import { advance, COSMOS, emptyAgenda, endOf, MAX_DURATION, MIN_DURATION, planOf, type Agenda, type Occurrence } from '../src/cosmos/schedule';
+import { STORIES } from '../src/cosmos/stories';
 import { sceneOf } from '../src/cosmos/useCosmos';
 import type { Activity } from '../src/models/types';
 
@@ -37,6 +38,11 @@ describe('catálogo', () => {
     expect(new Set(CATALOG.map((t) => t.make)).size).toBe(CATALOG.length);
     expect(CATALOG.length).toBeGreaterThanOrEqual(30);
     expect(new Set(CATALOG.map((t) => t.family)).size).toBe(4);
+  });
+  it('cada tipo tiene su texto, breve y sin sobrantes', () => {
+    expect(Object.keys(STORIES).sort()).toEqual(CATALOG.map((t) => t.id).sort());
+    for (const text of Object.values(STORIES)) expect(text.length).toBeGreaterThan(100);
+    for (const text of Object.values(STORIES)) expect(text.length).toBeLessThan(260);
   });
   it.each(CATALOG.map((t) => [t.id, t] as const))('%s: se ve, cambia, varía con la semilla y desaparece', (id, type) => {
     const [back, front] = [paint(), paint()];

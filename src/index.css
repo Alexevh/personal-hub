@@ -98,6 +98,8 @@
 .world { position: absolute; width: 9.5rem; text-align: center; text-shadow: 0 0 8px var(--bg), 0 0 8px var(--bg), 0 0 3px var(--bg); margin: -72px 0 0 -4.75rem; }
 /* Los nombres quedan por encima de los acontecimientos; por eso .world no usa transform, que crearía su propia capa. */
 .world > span { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) { .event-note { animation: event-note 1.2s ease-out; } }
+@keyframes event-note { from { opacity: 0; } }
 .world:hover, .world:focus-visible, .world[aria-expanded='true'] { z-index: 5; }
 /* 72 píxeles lógicos al doble: el tamaño entero mantiene los píxeles parejos. */
 .planet { display: block; width: 144px; height: 144px; margin: 0 auto -26px; transition: filter 0.2s; }

@@ -74,12 +74,12 @@ export function sceneOf(o: Occurrence, { w, h, planets, keep }: Stage): Scene {
   return { r: random(lookOf(o.seed)), w: lw, h: lh, D: o.duration, s: lw < 280 ? SCALE.small : SCALE.large, spot: { x: spot.x * lw, y: spot.y * lh }, planets, home: planets.find((p) => p.id === o.home) ?? null };
 }
 
-/** Acontecimientos del mapa, en dos capas: detrás y delante de los planetas. */
-export function useCosmos(back: RefObject<HTMLCanvasElement | null>, front: RefObject<HTMLCanvasElement | null>, stage: Stage, enabled: boolean, feats: Feat[] | null, rehearsal: Rehearsal | null): void {
-  const [busy, setBusy] = useState(false);
+/** Acontecimientos del mapa, en dos capas: detrás y delante de los planetas. Devuelve el que está en curso. */
+export function useCosmos(back: RefObject<HTMLCanvasElement | null>, front: RefObject<HTMLCanvasElement | null>, stage: Stage, enabled: boolean, feats: Feat[] | null, rehearsal: Rehearsal | null): Occurrence | null {
+  const [current, setCurrent] = useState<Occurrence | null>(null);
   const pending = useRef<{ appId: string; until: number } | null>(null);
   const layout = JSON.stringify(stage);
-  const active = busy || rehearsal !== null;
+  const active = current !== null || rehearsal !== null;
 
   useEffect(() => {
     if (!enabled || !feats || stillness()) return;
@@ -91,7 +91,7 @@ export function useCosmos(back: RefObject<HTMLCanvasElement | null>, front: RefO
     const where: Stage = JSON.parse(layout);
     const [a, b] = [back.current?.getContext('2d'), front.current?.getContext('2d')];
     if (!a || !b || !where.w || stillness() || (!enabled && !rehearsal)) {
-      setBusy(false);
+      setCurrent(null);
       return;
     }
     const [lw, lh] = [a.canvas.width, a.canvas.height];
@@ -118,7 +118,7 @@ export function useCosmos(back: RefObject<HTMLCanvasElement | null>, front: RefO
       // Si hay algo en curso, el hito espera su lugar hasta vencer.
       if (feat && (now >= feat.until || next.active.some((o) => o.home && o.start === now))) pending.current = null;
       save(next);
-      setBusy(next.active.length > 0);
+      setCurrent(next.active[0] ?? null);
       if (next.active.length || painted) draw(next.active, (o) => (now - o.start) / 1000);
       painted = next.active.length > 0;
     }, active ? FPS : 1);
@@ -128,4 +128,5 @@ export function useCosmos(back: RefObject<HTMLCanvasElement | null>, front: RefO
       b.clearRect(0, 0, lw, lh);
     };
   }, [back, front, layout, enabled, active, rehearsal]);
+  return rehearsal?.occurrence ?? current;
 }

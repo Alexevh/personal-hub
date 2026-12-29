@@ -313,6 +313,7 @@ const scenarios = {
     await page.reload();
     await go(page, '/');
     await until((n) => n > 1000, 'el acontecimiento en curso no se ve');
+    await page.getByRole('article', { name: 'Acontecimiento en curso' }).getByText('Nebulosa temporal').waitFor();
     await page.waitForTimeout(1200);
     const { active } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('personal-hub:cosmos')));
     assert.deepEqual(active, [going]);
@@ -322,6 +323,7 @@ const scenarios = {
     await page.locator('canvas[data-cosmos]').first().waitFor({ state: 'attached' });
     await page.waitForTimeout(1300);
     assert.equal(await ink(), 0);
+    assert.equal(await page.getByRole('article', { name: 'Acontecimiento en curso' }).count(), 0);
     // Laboratorio: el mismo tipo, semilla y momento dan el mismo dibujo.
     const lab = async () => {
       await page.goto(`${URL_HUB}?cosmos=convoy&semilla=42&t=90&pausa#/`);

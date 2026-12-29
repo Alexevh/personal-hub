@@ -66,7 +66,7 @@ Las naves viajan según `src/planets/trade.ts`: una ruta une planetas con activi
 
 Viven en `src/cosmos/` y no tocan la evolución de los planetas.
 
-- `catalog.ts`: los tipos, con su familia, su frecuencia relativa y si son legendarios, si ocupan todo el mapa o si pueden nacer en un planeta. Para sumar uno, se escribe una función en `events/` y se agrega una fila.
+- `catalog.ts`: los tipos, con su familia, su frecuencia relativa y si son legendarios, si ocupan todo el mapa o si pueden nacer en un planeta. Para sumar uno, se escribe una función en `events/` y se agregan una fila y su texto en `stories.ts`.
 - `events/*.ts`: cada tipo recibe una escena (`Scene`: azar con semilla, tamaño, duración, zona, planetas) y devuelve `(t, atrás, adelante) => void`. No guarda estado: el dibujo depende solo del segundo `t`. Por eso retomar uno después de ocultar la pestaña es dibujarlo en el instante que corresponde.
 - `schedule.ts`: cuándo empieza cada uno, cuánto dura y cuántos puede haber a la vez (uno). Las perillas están en `COSMOS` (`maxActive`, `gap`, `memory`…). La semilla decide tipo, duración, zona y apariencia. No hay cola: al volver, lo terminado desaparece y el próximo se sortea de nuevo.
 - `milestones.ts`: elige qué misiones y logros se celebran. Cada uno se mira una sola vez y la mitad no produce nada.
