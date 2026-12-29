@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <link rel="icon" href="../icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <title>App de demostración</title>
+  </head>
+  <body>
+    <main>
+      <p class="note">App de demostración: simula una aplicación externa con su propia base de datos.</p>
+      <h1 id="name"></h1>
+      <p id="description"></p>
+      <p id="summary"></p>
+      <div id="request" class="card" role="alert" hidden>
+        <strong>Personal Hub te pide un respaldo de esta app.</strong>
+        <div><button id="request-yes">Exportar ahora</button> <button id="request-no" class="plain">Ahora no</button></div>
+      </div>
+      <form id="form" class="card">
+        <input type="hidden" id="id" />
+        <label>Qué hiciste <select id="what"></select></label>
+        <label>Cuándo <input type="date" id="date" required /></label>
+        <div><button id="save">Registrar</button> <button type="button" id="cancel" class="plain" hidden>Cancelar edición</button></div>
+      </form>
+      <div class="card">
+        <label class="row"><input type="checkbox" id="share" /> Compartir el resumen con Personal Hub</label>
+        <p id="status" role="status"></p>
+        <button id="export" class="plain">Exportar mis datos</button>
+      </div>
+      <h2>Registros</h2>
+      <ul id="list"></ul>
+    </main>
+    <script src="hub-client.iife.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
