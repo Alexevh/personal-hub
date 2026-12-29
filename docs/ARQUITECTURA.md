@@ -91,7 +91,7 @@ Cache Storage se comparte entre las apps del origen. Cada service worker debe bo
 keys.filter(k => k.startsWith(PREFIX) && k !== CACHE)
 ```
 
-Avance borraba todas hasta su caché v23; se corrigió en la v24. Por si otra app comete el mismo error, el worker del hub además repone en cada visita lo que falte.
+Fitness Tracker borraba todas hasta su caché v23; se corrigió en la v24. Por si otra app comete el mismo error, el worker del hub además repone en cada visita lo que falte.
 
 ## Seguridad
 

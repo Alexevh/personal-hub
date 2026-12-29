@@ -7,7 +7,7 @@ La app sigue guardando en su propia base. Después de guardar, publica un resume
 Desde `packages/hub-client/dist/`:
 
 - **Con bundler** (Finanzas, Portfolio, Library Quest, Atelier): `hub-client.js` y `hub-client.d.ts`, por ejemplo en `src/hub/`.
-- **Sin bundler** (Avance): `hub-client.iife.js` con `<script src="js/hub-client.iife.js"></script>`. Queda en `window.PersonalHubClient`. Hay que sumarlo a `ASSETS` en `sw.js` y subir la versión de `CACHE`.
+- **Sin bundler** (Fitness Tracker): `hub-client.iife.js` con `<script src="js/hub-client.iife.js"></script>`. Queda en `window.PersonalHubClient`. Hay que sumarlo a `ASSETS` en `sw.js` y subir la versión de `CACHE`.
 
 Zod va incluido, así que no importa qué versión use la app.
 
@@ -66,7 +66,7 @@ En desarrollo la app y el hub están en puertos distintos, o sea en orígenes di
 
 | App | Código | Categorías |
 | --- | --- | --- |
-| Avance | `js/hub.js` | `peso`, `medidas`, `entrenamiento` (pesas y series), `karate`, `bienestar` (pasos y sueño, un evento por día), `ayuno` |
+| Fitness Tracker | `js/hub.js` | `peso`, `medidas`, `entrenamiento` (pesas y series), `karate`, `bienestar` (pasos y sueño, un evento por día), `ayuno` |
 | The Library Quest | `src/hub/` | `lectura`, `libro` (terminado) |
 | Finanzas del Hogar | `src/hub/` | `gasto`, `ingreso`, `ahorro` |
 | Portfolio Tracker | `src/hub/` | `inversion` (acciones y opciones), `dividendo`, `efectivo` |

@@ -27,7 +27,7 @@ const BASE = 'https://alexevh.github.io/';
 /** Apps ya publicadas. El appId es el nombre del repositorio, y es el que cada una debe usar al integrarse. */
 export const SUGGESTED_APPS: HubApp[] = (
   [
-    ['fitness-tracker', 'Avance', 'Peso, medidas, entrenamiento, sueño y ayunos.', 'dumbbell', 2],
+    ['fitness-tracker', 'Fitness Tracker', 'Peso, medidas, entrenamiento, sueño y ayunos.', 'dumbbell', 2],
     ['reading-tracker', 'The Library Quest', 'Tu aventura de lectura, página a página.', 'book-open', 7],
     ['homefinance', 'Finanzas del Hogar', 'Ingresos, gastos y ahorro de la casa.', 'coins', 4],
     ['investment-tracker', 'Portfolio Tracker', 'Acciones, opciones, dividendos y snapshots.', 'chart-line', 1],

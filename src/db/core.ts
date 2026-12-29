@@ -15,7 +15,7 @@ export class CoreDatabase extends Dexie {
 
   constructor(name = 'PersonalHubCore') {
     super(name);
-    // Para cambiar el esquema: agregar version(2).stores(...).upgrade(...), sin tocar esta línea.
+    // Para cambiar el esquema: agregar version(3).stores(...).upgrade(...), sin tocar las anteriores.
     this.version(1).stores({
       apps: 'appId',
       missions: 'id',
@@ -24,6 +24,15 @@ export class CoreDatabase extends Dexie {
       settings: 'id',
       snapshots: '++id',
     });
+    // Avance pasó a llamarse Fitness Tracker. Solo cambia el nombre de fábrica, no uno elegido por la persona.
+    this.version(2).upgrade((tx) =>
+      tx
+        .table<HubApp>('apps')
+        .where('appId')
+        .equals('fitness-tracker')
+        .and((app) => app.name === 'Avance')
+        .modify({ name: 'Fitness Tracker' }),
+    );
   }
 }
 

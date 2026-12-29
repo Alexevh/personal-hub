@@ -151,7 +151,7 @@ const scenarios = {
     await see(page, /informado por la app/);
     await page.keyboard.press('Escape');
 
-    const manual = page.getByRole('listitem').filter({ hasText: 'Avance' });
+    const manual = page.getByRole('listitem').filter({ hasText: 'Fitness Tracker' });
     await manual.getByRole('button', { name: 'Registrar' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Registrar' }).click();
     await manual.getByText('Al día').waitFor();
@@ -235,7 +235,7 @@ const scenarios = {
     await go(page, '/');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => navigator.serviceWorker.controller);
-    // Lo que hace el service worker de Avance al activarse.
+    // Lo que hace el service worker viejo de Fitness Tracker al activarse.
     await page.evaluate(async () => {
       await caches.open('de-otra-app');
       for (const k of await caches.keys()) if (k !== 'de-otra-app') await caches.delete(k);
@@ -265,7 +265,7 @@ const scenarios = {
     await worlds.first().waitFor();
     assert.equal(await worlds.count(), 5);
     await worlds.first().click();
-    const link = galaxy.getByRole('dialog', { name: 'Avance' }).getByRole('link', { name: 'Ir a la aplicación' });
+    const link = galaxy.getByRole('dialog', { name: 'Fitness Tracker' }).getByRole('link', { name: 'Ir a la aplicación' });
     assert.equal(await link.getAttribute('target'), '_blank');
     assert.match(await link.getAttribute('href'), /fitness-tracker/);
     await page.keyboard.press('Escape');
