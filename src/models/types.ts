@@ -67,11 +67,14 @@ export interface BackupEntry extends StoredBackup {
 
 export type ThemeChoice = 'dark' | 'light' | 'system';
 
+export type SpaceEvents = 'all' | 'ambient' | 'off';
 export interface Settings {
   id: 'main';
   theme: ThemeChoice;
   /** Ya se propusieron las apps iniciales: no vuelven a aparecer si se eliminan. */
   seeded: boolean;
+  /** Acontecimientos del mapa: todos, sin los que celebran hitos, o ninguno. Sin valor, todos. */
+  spaceEvents?: SpaceEvents;
 }
 
 export interface Snapshot {

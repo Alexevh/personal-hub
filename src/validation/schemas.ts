@@ -72,6 +72,7 @@ export const settingsSchema = z.object({
   id: z.literal('main'),
   theme: z.enum(['dark', 'light', 'system']),
   seeded: z.boolean(),
+  spaceEvents: z.optional(z.enum(['all', 'ambient', 'off'])),
 }) satisfies z.ZodMiniType<Settings>;
 
 export const hubDataSchema = z.object({

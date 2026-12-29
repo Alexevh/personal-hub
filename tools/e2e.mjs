@@ -294,6 +294,48 @@ const scenarios = {
     await context.close();
   },
 
+  async 'acontecimientos del mapa'() {
+    const context = await fresh();
+    const page = await context.newPage();
+    const ink = () => page.evaluate(() => [...document.querySelectorAll('canvas[data-cosmos]')].filter((c) => c.width).reduce((n, c) => n + c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v).length, 0));
+    const until = async (test, what) => {
+      for (let i = 0; i < 30; i++) {
+        if (test(await ink())) return;
+        await page.waitForTimeout(150);
+      }
+      assert.fail(what);
+    };
+    await loadDemo(page);
+    // Uno en curso, de una visita anterior, y otro que terminó mientras tanto.
+    const now = Date.now();
+    const going = { type: 'nebulosa', seed: 5, start: now - 100_000, duration: 400 };
+    await page.evaluate((a) => sessionStorage.setItem('personal-hub:cosmos', JSON.stringify(a)), { active: [going, { type: 'cometa', seed: 3, start: now - 200_000, duration: 90 }], recent: [], nextAt: now + 600_000, seenAt: now - 60_000 });
+    await page.reload();
+    await go(page, '/');
+    await until((n) => n > 1000, 'el acontecimiento en curso no se ve');
+    await page.waitForTimeout(1200);
+    const { active } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('personal-hub:cosmos')));
+    assert.deepEqual(active, [going]);
+    await go(page, '/configuracion');
+    await page.getByRole('group', { name: 'Acontecimientos' }).getByRole('button', { name: 'Ninguno' }).click();
+    await go(page, '/');
+    await page.locator('canvas[data-cosmos]').first().waitFor({ state: 'attached' });
+    await page.waitForTimeout(1300);
+    assert.equal(await ink(), 0);
+    // Laboratorio: el mismo tipo, semilla y momento dan el mismo dibujo.
+    const lab = async () => {
+      await page.goto(`${URL_HUB}?cosmos=convoy&semilla=42&t=90&pausa#/`);
+      await page.getByRole('form', { name: 'Laboratorio de acontecimientos' }).waitFor();
+      await until((n) => n > 50, 'el laboratorio no dibuja');
+      await page.waitForTimeout(400);
+      return ink();
+    };
+    assert.equal(await lab(), await lab());
+    await button(page, 'Tipo siguiente').click();
+    assert.equal(await page.getByLabel('Acontecimiento', { exact: true }).inputValue(), 'carguero');
+    if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, 'laboratorio.png') });
+    await context.close();
+  },
   async 'navegación móvil y calendario semanal'() {
     const context = await fresh({ viewport: { width: 375, height: 780 } });
     const page = await context.newPage();

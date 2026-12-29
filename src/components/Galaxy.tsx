@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { recentFeats } from '../cosmos/milestones';
+import { PIXEL, useCosmos, type Rehearsal } from '../cosmos/useCosmos';
 import type { GlobalLevel } from '../missions/level';
 import { Planet } from '../planets/Planet';
 import { PlanetMenu } from '../planets/PlanetMenu';
@@ -9,6 +11,8 @@ import type { World } from './useDashboard';
 
 const EQUATIONS = ['∂ψ/∂t', '∑ pᵢ log pᵢ', '∇²φ = ρ', 'dN/dt', '∫ f(x) dx', 'λ₁ > 0', 'P(A|B)', 'Δx ≈ 0,3', 'lim n→∞', 'σ² = 1,7', '∂²u/∂x²', 'Ω(t)', 'x̄ ± 2σ'];
 const MAX_WORLDS = 12;
+const CosmosLab = lazy(() => import('../cosmos/CosmosLab'));
+const LAB = new URLSearchParams(location.search).has('cosmos');
 const CENTER = { x: 50, y: 47 };
 
 /** Siempre la misma galaxia: el azar tiene semilla fija. */
@@ -60,7 +64,7 @@ function draw(canvas: HTMLCanvasElement, w: number, h: number, nodes: { x: numbe
 
 /** Cada app es un planeta que se desarrolla con su actividad. Al elegirlo se abre su ficha. */
 export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel }) {
-  const { activity, today } = useHub();
+  const { activity, rewards, settings, today } = useHub();
   const routes = useMemo(
     () => tradeRoutes(worlds.slice(0, MAX_WORLDS).map((w) => ({ appId: w.app.appId, stage: w.colony.stage, active: w.linked && w.drift === null && w.resting === null })), activity, today),
     [worlds, activity, today],
@@ -96,6 +100,19 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
   }, [size, layout]);
 
   const toPixels = ({ x, y }: { x: number; y: number }) => ({ x: (x * size.w) / 100, y: (y * size.h) / 100 });
+  const back = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const [rehearsal, setRehearsal] = useState<Rehearsal | null>(null);
+  const choice = settings.spaceEvents ?? 'all';
+  const feats = useMemo(() => (choice === 'all' ? recentFeats(rewards, activity, today) : null), [choice, rewards, activity, today]);
+  // Los planetas miden 144 píxeles de pantalla, o 108 en el celular, para 72 lógicos.
+  const zoom = size.w > 640 ? 1 : 0.75;
+  const planets = nodes.map((n) => {
+    const p = toPixels(n);
+    return { id: n.world.app.appId, x: p.x / PIXEL, y: p.y / PIXEL, r: (15 + Math.min(n.world.colony.stage, 4)) * zoom };
+  });
+  useCosmos(back, front, { ...size, planets, keep: { x: CENTER.x / 100, y: CENTER.y / 100 } }, choice !== 'off' && !LAB, feats, rehearsal);
+  const layer = { width: Math.ceil(size.w / PIXEL), height: Math.ceil(size.h / PIXEL), 'aria-hidden': true, className: 'pointer-events-none absolute top-0 left-0 [image-rendering:pixelated]', style: { width: Math.ceil(size.w / PIXEL) * PIXEL, height: Math.ceil(size.h / PIXEL) * PIXEL } };
   const partners = (routes.get(openId) ?? []).slice(0, 2).map((p) => ({ ...p, name: worlds.find((w) => w.app.appId === p.appId)!.app.name }));
   const selected = nodes.find((n) => n.world.app.appId === openId);
   const close = useCallback((refocus: boolean) => {
@@ -104,6 +121,7 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
   }, []);
   const describe = ({ linked, drift, resting, colony }: World) => (resting !== null ? 'misión cumplida' : drift !== null ? `sin señales hace ${drift} días` : linked ? colony.name.toLowerCase() : 'sin integrar');
   return (
+    <div>
     <section aria-label="Galaxia de aplicaciones" ref={box} className="relative h-[33rem] sm:h-[35rem]">
       <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden />
       <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden>
@@ -113,8 +131,9 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
           return <path key={world.app.appId} d={path} className={lit ? 'route' : undefined} stroke={lit ? '#ffce8c' : world.drift !== null ? '#ff6f5e' : '#7fa3b8'} strokeOpacity={lit ? 0.7 : 0.5} strokeDasharray={lit ? undefined : '2 7'} vectorEffect="non-scaling-stroke" />;
         })}
       </svg>
+      <canvas ref={back} {...layer} data-cosmos="back" />
       <Ships routes={routes} places={new Map(nodes.map((n) => [n.world.app.appId, toPixels(n)]))} center={toPixels(CENTER)} size={size} />
-      <div className="pointer-events-none absolute -translate-1/2 text-center" style={{ left: `${CENTER.x}%`, top: `${CENTER.y}%`, textShadow: '0 0 14px #7a3d10, 0 0 4px #7a3d10' }}>
+      <div className="pointer-events-none absolute z-1 -translate-1/2 text-center" style={{ left: `${CENTER.x}%`, top: `${CENTER.y}%`, textShadow: '0 0 14px #7a3d10, 0 0 4px #7a3d10' }}>
         <span className="block font-display text-5xl leading-none text-white">{level.level}</span>
         <span className="font-math text-sm text-[#ffe9c8] italic">nivel global</span>
       </div>
@@ -125,8 +144,11 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
           <span className={`block font-math text-sm leading-tight italic ${world.drift !== null ? 'text-danger' : 'text-[#b3cfe0]'}`}>{describe(world)}</span>
         </button>
       ))}
+      <canvas ref={front} {...layer} data-cosmos="front" />
       {selected && <PlanetMenu world={selected.world} partners={partners} x={selected.x} y={selected.y} onClose={close} />}
       {worlds.length > MAX_WORLDS && <p className="absolute right-0 bottom-0 text-sm text-muted">Y {worlds.length - MAX_WORLDS} más en las fichas.</p>}
     </section>
+    {LAB && <Suspense><CosmosLab planets={nodes.map((n) => ({ id: n.world.app.appId, name: n.world.app.name }))} onChange={setRehearsal} /></Suspense>}
+    </div>
   );
 }

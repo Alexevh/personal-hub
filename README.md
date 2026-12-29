@@ -44,6 +44,12 @@ Si el logro era el proyecto de la aplicación, como el peso objetivo, el planeta
 
 Desde los 1200 puntos, las naves mercantes viajan a otros planetas. Eligen los que tuvieron actividad los mismos días en las últimas cuatro semanas: cuantos más días en común, más tráfico. Son pocas y lentas, tres viajes a la vez como máximo.
 
+### Acontecimientos
+
+Cada tanto pasa algo en el mapa: un convoy, una persecución, un cometa, una nebulosa, un portal. Hay 52 tipos, con variantes, y cada uno dura entre 1 y 15 minutos. Suele empezar uno nuevo cada 4 a 12 minutos y a veces coinciden dos. Los legendarios aparecen solos.
+
+Algunos celebran una misión cumplida o un logro reciente y salen del planeta de esa aplicación. Ninguno cambia los planetas ni suma puntos. En Configuración se pueden dejar todos, solo los casuales o ninguno.
+
 ### Misiones
 
 ![Misiones en curso y cumplidas, nivel global, misiones sugeridas y recompensas](docs/img/misiones.png)

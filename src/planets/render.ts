@@ -9,8 +9,8 @@ const C = SIZE / 2;
 const TW = 160;
 const TH = 80;
 
-type RGB = readonly [number, number, number];
-const rgb = (hex: string): RGB => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+export type RGB = readonly [number, number, number];
+export const rgb = (hex: string): RGB => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
 interface WorldType {
   name: string;
@@ -36,10 +36,12 @@ export const WORLD_TYPES: WorldType[] = [
   type('Mundo volcánico', '#fcb430 #e85c18 #a42818 #641c1c #44181c #2c1418', '#ff9470', 0.2),
 ];
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-const LIGHT = [-0.62, -0.5, 0.6] as const;
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+export const LIGHT = [-0.62, -0.5, 0.6] as const;
+/** Brillo de cada nivel de luz, de la sombra al reflejo. */
+export const SHADES = [0.13, 0.42, 0.68, 0.88, 1.08];
 
-function noise3(seed: number) {
+export function noise3(seed: number) {
   const hash = (x: number, y: number, z: number) => {
     let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483629) ^ seed;
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -167,7 +169,7 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, model: PlanetModel, lo
       const px = C + x;
       const py = C + y;
       const level = Math.min(4, Math.max(0, Math.floor(light * 4.2 + BAYER[(py & 3) * 4 + (px & 3)]!)));
-      const shade = [0.13, 0.42, 0.68, 0.88, 1.08][level]! * (look.linked ? 1 : 0.62);
+      const shade = SHADES[level]! * (look.linked ? 1 : 0.62);
       const order = model.lights[at]!;
       if (level <= 1 && order && order <= lit) put(px, py, [255, 214, 110]);
       else if (d > (radius - 1) * (radius - 1) && level >= 2) put(px, py, model.world.air, shade * 0.9);
