@@ -68,7 +68,7 @@ Viven en `src/cosmos/` y no tocan la evolución de los planetas.
 
 - `catalog.ts`: los tipos, con su familia, su frecuencia relativa y si son legendarios, si ocupan todo el mapa o si pueden nacer en un planeta. Para sumar uno, se escribe una función en `events/` y se agrega una fila.
 - `events/*.ts`: cada tipo recibe una escena (`Scene`: azar con semilla, tamaño, duración, zona, planetas) y devuelve `(t, atrás, adelante) => void`. No guarda estado: el dibujo depende solo del segundo `t`. Por eso retomar uno después de ocultar la pestaña es dibujarlo en el instante que corresponde.
-- `schedule.ts`: cuándo empieza cada uno, cuánto dura y con cuál puede convivir. Las perillas están en `COSMOS` (`maxActive`, `gap`, `memory`…). La semilla decide tipo, duración, zona y apariencia. No hay cola: al volver, lo terminado desaparece y el próximo se sortea de nuevo.
+- `schedule.ts`: cuándo empieza cada uno, cuánto dura y cuántos puede haber a la vez (uno). Las perillas están en `COSMOS` (`maxActive`, `gap`, `memory`…). La semilla decide tipo, duración, zona y apariencia. No hay cola: al volver, lo terminado desaparece y el próximo se sortea de nuevo.
 - `milestones.ts`: elige qué misiones y logros se celebran. Cada uno se mira una sola vez y la mitad no produce nada.
 - `useCosmos.ts`: pinta dos lienzos, detrás y delante de los planetas, a 20 cuadros por segundo mientras haya algo y revisando una vez por segundo si no. El programa se guarda en `sessionStorage`, así recargar no reinicia nada.
 - `paint.ts`, `models.ts` y `effects.ts`: el motor gráfico. Los modelos son volúmenes 3D iluminados con la misma luz, los mismos cinco tonos y el mismo tramado que los planetas (`src/planets/render.ts`), sin dependencias.

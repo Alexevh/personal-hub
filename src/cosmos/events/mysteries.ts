@@ -59,13 +59,16 @@ export function beacon(c: Scene): Draw {
 
 /** Señal de origen desconocido: una onda que cruza la galaxia y dibuja símbolos. */
 export function unknownSignal(c: Scene): Draw {
-  const { r, D, w, s } = c;
+  const { r, D, s } = c;
+  // Un tramo del mapa, no todo el ancho.
+  const w = c.w * r.range(0.4, 0.5);
+  const west = clamp(c.spot.x - w / 2, 4, c.w - w - 4);
   const seed = r.seed();
   const color = r.pick(LIGHTS);
   const y0 = clamp(c.spot.y, 40, c.h - 40);
   const slope = r.range(-0.22, 0.22);
   const mood = phases(r, D, ['portadora', 'mensaje', 'símbolos', 'estática'] as const, 14, 30);
-  const marks = Array.from({ length: 6 }, (_, i) => ({ x: w * (0.12 + i * 0.152), y: y0 + (i % 2 ? 1 : -1) * r.range(24, 36) * s, seed: r.seed() }));
+  const marks = Array.from({ length: 4 }, (_, i) => ({ x: west + w * (0.17 + i * 0.22), y: y0 + (i % 2 ? 1 : -1) * r.range(24, 36) * s, seed: r.seed() }));
   return (t, back, front) => {
     const f = mood(t);
     const k = fade(t, D, 6, 8);
@@ -79,9 +82,9 @@ export function unknownSignal(c: Scene): Draw {
       const v = f.kind === 'mensaje' ? mix(wave, Math.sin(x * 0.9) * code, f.k) : f.kind === 'estática' ? mix(wave, noise * 1.5, f.k) : wave;
       const y = y0 + (x - w / 2) * slope + v * 15 * env * s;
       const lit = k * env * (0.45 + 0.55 * drift(seed + 3, x * 0.03 - t * 1.3));
-      if (x) back.line(x - 1, last, x, y, color, lit);
-      back.mist(x, y + 1, color, lit * 0.5);
-      if (code === 1 && f.kind === 'mensaje' && x % 3 === 0) back.glow(x, y, 4, WHITE, 0.6 * lit * f.k);
+      if (x) back.line(west + x - 1, last, west + x, y, color, lit);
+      back.mist(west + x, y + 1, color, lit * 0.5);
+      if (code === 1 && f.kind === 'mensaje' && x % 3 === 0) back.glow(west + x, y, 3, WHITE, 0.6 * lit * f.k);
       last = y;
     }
     if (f.kind === 'símbolos') marks.forEach((m, i) => {
@@ -215,12 +218,12 @@ export function wormholes(c: Scene): Draw {
 /** Red de satélites: orbitan planetas, se enlazan entre sí y reflejan la luz. */
 export function satellites(c: Scene): Draw {
   const { r, D, s } = c;
-  const hosts = c.home ? [c.home] : r.shuffle(c.planets).slice(0, r.int(1, 3));
-  const list: Point[] = hosts.length ? hosts : [c.spot];
+  const hosts = c.home ? [c.home] : r.shuffle(c.planets).slice(0, r.int(1, 2));
+  const list = hosts.length ? hosts : [{ ...c.spot, r: 14 }];
   const light = r.pick(LIGHTS);
   const seed = r.seed();
   const crew = list.flatMap((host, n) =>
-    Array.from({ length: r.int(3, 5) }, (_, i, ) => ({ m: probe(r, r.range(5, 6.6) * s), n, ring: orbit(() => host, (36 + (i % 3) * 9) * s, r.range(0.14, 0.28) * (i % 2 ? 1 : -1), i * 1.7 + n, 0.36 + (i % 3) * 0.14), spin: r.range(0.15, 0.5), i })),
+    Array.from({ length: r.int(2, 3) }, (_, i, ) => ({ m: probe(r, r.range(5, 6.6) * s), n, ring: orbit(() => host, host.r + 8 + (i % 3) * 6, r.range(0.14, 0.28) * (i % 2 ? 1 : -1), i * 1.7 + n, 0.36 + (i % 3) * 0.14), spin: r.range(0.15, 0.5), i })),
   );
   const mood = phases(r, D, ['órbita', 'enlace', 'mapeo'] as const, 16, 34);
   return (t, back, front) => {
@@ -261,7 +264,7 @@ export function rover(c: Scene): Draw {
   const travel = Math.min(18, slot * 0.4);
   const phase = r.range(0, 6.28);
   const seed = r.seed();
-  const ringOf = (p: Point, t: number): Point & { front: boolean } => orbit(() => p, 36 * s, 0.42, phase, 0.42)(t);
+  const ringOf = (p: Point, t: number): Point & { front: boolean } => orbit(() => p, (c.planets[0]?.r ?? 14) + 9, 0.42, phase, 0.42)(t);
   const where = (t: number): Point & { front: boolean } => {
     const i = clamp(Math.floor(t / slot), 0, stops.length);
     const u = t - i * slot;

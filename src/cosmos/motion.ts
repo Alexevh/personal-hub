@@ -24,7 +24,7 @@ export interface Scene {
   h: number;
   /** Duración en segundos. */
   D: number;
-  /** Escala de los modelos: 1 en escritorio, menos en el celular. */
+  /** Escala de los modelos y los fenómenos. */
   s: number;
   /** Zona propia: dónde ocurre. */
   spot: Point;

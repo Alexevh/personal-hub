@@ -18,7 +18,7 @@ export function skirmish(c: Scene): Draw {
   const { r, D, spot, s } = c;
   const sides = facing(c);
   const colors = r.shuffle(LIGHTS).slice(0, 2);
-  const counts = [r.int(2, 5), r.int(2, 5)];
+  const counts = [r.int(1, 3), r.int(1, 3)];
   const flagship = r.chance(0.35);
   const outcome = r.pick(['gana', 'gana', 'retirada', 'empate'] as const);
   const winner = r.int(0, 1);
@@ -88,7 +88,7 @@ export function pursuit(c: Scene): Draw {
   const { r, D, s } = c;
   const lead = route(c, { speed: r.range(13, 18) });
   const prey = ship(r.pick(['racer', 'scout', 'sail', 'cargo'] as const), r, s);
-  const hunters = series(c, 'fighter', r.int(1, 4));
+  const hunters = series(c, 'fighter', r.int(1, 3));
   const [seed, rate] = [r.seed(), r.range(0.6, 1)];
   const [light, hot] = [r.pick(LIGHTS), LIGHTS[3]!];
   const end = r.pick(['salto', 'captura', 'fuga'] as const);
@@ -138,7 +138,7 @@ export function pursuit(c: Scene): Draw {
 export function intercept(c: Scene): Draw {
   const { r, D, spot, s } = c;
   const target = ship(r.pick(['cargo', 'cruiser', 'research', 'sail'] as const), r, s * 1.1);
-  const n = r.int(3, 6);
+  const n = r.int(3, 4);
   const guards = series(c, r.pick(['fighter', 'scout'] as const), n);
   const [light, law] = r.shuffle(LIGHTS);
   const start = edge(c);
@@ -183,7 +183,7 @@ export function intercept(c: Scene): Draw {
 /** Acrobacia aérea: estelas de color que quedan flotando y dibujan figuras. */
 export function aerobatics(c: Scene): Draw {
   const { r, D, spot, s } = c;
-  const n = r.int(2, 5);
+  const n = r.int(2, 4);
   const jets = series(c, r.pick(['racer', 'fighter'] as const), n);
   const inks = r.shuffle(LIGHTS);
   const size = r.range(58, 84) * s;
@@ -235,7 +235,7 @@ export function summit(c: Scene): Draw {
   const dir = west.x < east.x ? 1 : -1;
   const fleets = [west, east].map((from, team) => {
     const side = team ? dir : -dir;
-    const n = r.int(3, 5);
+    const n = r.int(2, 3);
     const flag = ship(r.pick(['cruiser', 'cargo', 'research'] as const), r, s * 1.1);
     const wing = ship(r.pick(['scout', 'fighter'] as const), r, s);
     const out = cross ? (team ? west : east) : from;
@@ -284,7 +284,7 @@ export function summit(c: Scene): Draw {
 /** Naves dispersas que conversan con destellos y trazan una constelación. */
 export function signals(c: Scene): Draw {
   const { r, D, spot, s } = c;
-  const n = r.int(4, 7);
+  const n = r.int(3, 4);
   const colors = r.shuffle(LIGHTS);
   const crew = Array.from({ length: n }, (_, i) => {
     const a = (i / n) * 6.28 + r.range(-0.3, 0.3);
@@ -424,7 +424,7 @@ export function drones(c: Scene): Draw {
 export function rescue(c: Scene): Draw {
   const { r, D, spot, s } = c;
   const wreck = ship(r.pick(['cargo', 'cruiser', 'research'] as const), r, s * 1.15);
-  const helpers = series(c, 'tug', r.int(2, 4), 1.1);
+  const helpers = series(c, 'tug', r.int(2, 3), 1.1);
   const light = r.pick(LIGHTS);
   const [arrive, tow] = [D * 0.3, D * 0.62];
   const from = edge(c);
@@ -512,7 +512,7 @@ export function jumpgate(c: Scene): Draw {
 /** Simulacro: una formación abre fuego contra blancos que suelta y persigue. */
 export function drill(c: Scene): Draw {
   const { r, D, s } = c;
-  const n = r.int(3, 5);
+  const n = r.int(2, 3);
   const lead = route(c, { speed: r.range(8, 11) });
   const jets = series(c, 'fighter', n);
   const moves = squad(c, lead.at, n, 15 * s, ['línea', 'cuña', 'columna']);

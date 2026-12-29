@@ -49,6 +49,16 @@ async function publishExamples() {
   }
 }
 
+/** Escenas de la lámina de acontecimientos: tipo, semilla y segundo. Se eligen con el laboratorio (?cosmos). */
+const SCENES = [
+  ['nodriza', 23, 49],
+  ['pozo', 23, 49],
+  ['supernova', 11, 110],
+  ['escaramuza', 23, 49],
+  ['cometa', 23, 49],
+  ['desfile', 23, 49],
+];
+
 try {
   const context = await browser.newContext({ viewport: { width: 1360, height: 860 }, colorScheme: 'dark', locale: 'es-UY', serviceWorkers: 'block' });
   context.setDefaultTimeout(10_000);
@@ -58,6 +68,16 @@ try {
     await page.waitForTimeout(700);
   };
   const shot = (name, options) => page.screenshot({ path: `${out}${name}.png`, ...options });
+  /** Abre el mapa con un acontecimiento ya empezado: es el máximo, así que no se suma ninguno al azar. */
+  const mapWith = async (...event) => {
+    await page.evaluate(([type, seed, at]) => {
+      const now = Date.now();
+      sessionStorage.setItem('personal-hub:cosmos', JSON.stringify({ active: [{ type, seed, start: now - at * 1000, duration: 400 }], recent: [], nextAt: now + 6e5, seenAt: now }));
+    }, event);
+    await page.reload();
+    await go('/');
+    await page.waitForTimeout(1000);
+  };
   await go('/');
   await page.evaluate(client.replace(/^var /, 'window.').replace(/^"use strict";/, ''));
   await page.evaluate(publishExamples);
@@ -70,7 +90,7 @@ try {
   }
   await page.waitForTimeout(8000); // Que se vayan los avisos.
   await shot('misiones');
-  await go('/');
+  await mapWith('nebulosa', 5, 150);
   await shot('primer-radiante');
   await page.setViewportSize({ width: 1360, height: 1000 }); // Que la ficha entre sin desplazar la página.
   await page.getByRole('button', { name: /^Fitness Tracker:/ }).click();
@@ -78,6 +98,19 @@ try {
   await shot('ficha', { clip: { x: 0, y: 0, width: 1000, height: 930 } });
   await page.setViewportSize({ width: 1360, height: 860 });
   await page.keyboard.press('Escape');
+  const scenes = [];
+  for (const [type, seed, t] of SCENES) {
+    await page.goto(`http://localhost:4196/?cosmos=${type}&semilla=${seed}&t=${t}&pausa#/`);
+    await page.getByRole('form', { name: 'Laboratorio de acontecimientos' }).waitFor();
+    await page.waitForTimeout(900);
+    const map = page.getByRole('region', { name: 'Galaxia de aplicaciones' });
+    scenes.push([await page.getByLabel('Acontecimiento', { exact: true }).evaluate((e) => e.selectedOptions[0].text), (await map.screenshot()).toString('base64')]);
+  }
+  const sheet = await context.newPage();
+  await sheet.setContent(`<body style="margin:0;background:#050d15;color:#ffce8c;font:22px Georgia,serif"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px">${scenes.map(([name, png]) => `<figure style="margin:0"><img style="display:block;width:100%" src="data:image/png;base64,${png}"><figcaption style="padding:6px 4px;text-align:center">${name}</figcaption></figure>`).join('')}</div>`);
+  await sheet.waitForTimeout(300);
+  await sheet.screenshot({ path: `${out}acontecimientos.png`, fullPage: true });
+  await sheet.close();
   await go('/calendario');
   await shot('calendario');
   await go('/aplicaciones');
@@ -95,7 +128,7 @@ try {
   await page.setViewportSize({ width: 390, height: 800 });
   await go('/configuracion');
   await page.getByRole('group', { name: 'Consola' }).getByRole('button', { name: 'Primer Radiante' }).click();
-  await go('/');
+  await mapWith('nodriza', 8, 120);
   await shot('movil');
 } finally {
   await browser.close();

@@ -10,6 +10,8 @@ import { perform, typeOf } from './catalog';
 /** Igual que en los planetas: cada píxel del dibujo ocupa dos de pantalla. */
 export const PIXEL = 2;
 const FPS = 20;
+/** Tamaño de los acontecimientos: naves bastante más chicas que un planeta. */
+const SCALE = { large: 0.6, small: 0.5 };
 const KEY = 'personal-hub:cosmos';
 
 export interface Stage {
@@ -69,7 +71,7 @@ export function clearing(seed: number, spot: Point, planets: Point[], ratio: num
 export function sceneOf(o: Occurrence, { w, h, planets, keep }: Stage): Scene {
   const [lw, lh] = [Math.ceil(w / PIXEL), Math.ceil(h / PIXEL)];
   const spot = clearing(o.seed, planOf(o.seed, o.type).spot, [...planets.map((p) => ({ x: p.x / lw, y: p.y / lh })), ...(keep ? [keep] : [])], lw / lh);
-  return { r: random(lookOf(o.seed)), w: lw, h: lh, D: o.duration, s: lw < 280 ? 0.74 : 1, spot: { x: spot.x * lw, y: spot.y * lh }, planets, home: planets.find((p) => p.id === o.home) ?? null };
+  return { r: random(lookOf(o.seed)), w: lw, h: lh, D: o.duration, s: lw < 280 ? SCALE.small : SCALE.large, spot: { x: spot.x * lw, y: spot.y * lh }, planets, home: planets.find((p) => p.id === o.home) ?? null };
 }
 
 /** Acontecimientos del mapa, en dos capas: detrás y delante de los planetas. */
@@ -113,7 +115,8 @@ export function useCosmos(back: RefObject<HTMLCanvasElement | null>, front: RefO
       const feat = pending.current;
       const home = feat && now < feat.until && where.planets.some((p) => p.id === feat.appId) ? feat.appId : undefined;
       const next = advance(load(), now, dice(), home);
-      if (feat) pending.current = null;
+      // Si hay algo en curso, el hito espera su lugar hasta vencer.
+      if (feat && (now >= feat.until || next.active.some((o) => o.home && o.start === now))) pending.current = null;
       save(next);
       setBusy(next.active.length > 0);
       if (next.active.length || painted) draw(next.active, (o) => (now - o.start) / 1000);

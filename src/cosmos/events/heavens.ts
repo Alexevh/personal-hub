@@ -22,7 +22,7 @@ export function meteors(c: Scene): Draw {
       const born = k * 0.16;
       if (born < 0 || born > D - 5) continue;
       const f = mood(born);
-      const rate = mix(0.1, { llovizna: 0.12, oleada: 0.34, tormenta: 0.62, calma: 0.03 }[f.kind], f.k);
+      const rate = mix(0.16, { llovizna: 0.2, oleada: 0.5, tormenta: 0.8, calma: 0.06 }[f.kind], f.k);
       if (hash(seed, k) > rate) continue;
       const depth = hash(seed, k, 1);
       const big = depth > 0.9;
@@ -36,7 +36,7 @@ export function meteors(c: Scene): Draw {
       const y = h / 2 + dy * (along - span * 0.2 + speed * (t - born)) + dx * across;
       const p = depth > 0.55 ? front : back;
       const k1 = Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.6;
-      const tail = (big ? 34 : 12 + depth * 24) * s;
+      const tail = big ? 34 * s : 8 + depth * 18;
       for (let i = tail; i > 0; i--) {
         const v = 1 - i / tail;
         const wob = big ? (haze(x + i * 3, y + t * 20) - 0.5) * (1 - v) * 8 : 0;
@@ -153,9 +153,10 @@ export function nebula(c: Scene): Draw {
   const { r, D, spot, s } = c;
   const colors = r.pick(NEBULAE);
   const other = r.pick(NEBULAE.filter((n) => n !== colors));
-  const [rx, ry] = [r.range(78, 118) * s, r.range(46, 70) * s];
+  const [rx, ry] = [r.range(62, 92) * s, r.range(38, 56) * s];
   const seed = r.seed();
-  const grain = r.range(0.7, 1.25);
+  // El dibujo de la nube se achica con ella.
+  const grain = r.range(0.8, 1.3) / s;
   const twist = r.range(0, 2.6) * r.sign();
   const stars = Array.from({ length: r.int(5, 11) }, (_, i) => ({ x: spot.x + r.range(-0.62, 0.62) * rx, y: spot.y + r.range(-0.6, 0.6) * ry, at: D * r.range(0.15, 0.75), size: r.range(5, 11) * s, beat: i }));
   return (t, back) => {
@@ -181,7 +182,7 @@ export function storm(c: Scene): Draw {
   const { r, D, spot, w, s } = c;
   const dark = r.pick([tones('#141c30 #242c48 #384464 #50608c #7888b8'), tones('#201428 #382040 #543058 #7c4878 #b078a4'), tones('#0c2428 #143c40 #205858 #3c8078 #70b4a0')]);
   const spark = r.pick(tones('#a8d8ff #e0b8ff #b8ffe4'));
-  const [rx, ry] = [r.range(84, 120) * s, r.range(38, 54) * s];
+  const [rx, ry] = [r.range(70, 98) * s, r.range(34, 46) * s];
   const [seed, dir] = [r.seed(), r.sign()];
   const mood = phases(r, D, ['carga', 'furia', 'calma'] as const, 14, 32);
   const every = 0.9;
@@ -202,7 +203,7 @@ export function storm(c: Scene): Draw {
       where = a;
       if (hash(seed, i, 6) > 0.35) lightning(hash(seed, i, 7) > 0.6 ? front : back, a, b, seed + i, spark, v * k);
     }
-    cloud(back, x, spot.y - 4, rx, ry, dark, k * 0.95, t * dir, seed, { cover: 0.4, flow: 3, grain: 0.85, twist: 0.7 * Math.sin(t * 0.03) });
+    cloud(back, x, spot.y - 4, rx, ry, dark, k * 0.95, t * dir, seed, { cover: 0.4, flow: 3, grain: 0.95 / s, twist: 0.7 * Math.sin(t * 0.03) });
     if (flash) {
       back.glow(where.x, where.y, 58 * s, spark, 0.75 * flash * k, 0.7);
       cloud(back, x, spot.y - 4, rx, ry, [dark[3]!, spark], k * 0.5 * flash, t * dir, seed + 1, { cover: 0.4, flow: 3, grain: 1.1 });
@@ -399,14 +400,13 @@ export function gravityWell(c: Scene): Draw {
 export function energyWave(c: Scene): Draw {
   const { r, D, s } = c;
   const first = c.home ?? c.spot;
-  const two = r.chance(0.5);
-  const sources = [first, ...(two ? [{ x: c.w - first.x + r.range(-20, 20), y: c.h - first.y + r.range(-20, 20) }] : [])];
+  const sources = [first];
   const colors = r.shuffle(tones('#7ce0ff #ffc878 #b8a0ff #90ffc0 #ff98b0'));
   const every = r.range(5, 9);
   const seed = r.seed();
   const speed = r.range(20, 30) * s;
   const mood = phases(r, D, ['pulso', 'doble', 'remanso'] as const, 18, 36);
-  const reach = Math.hypot(c.w, c.h) * 0.62;
+  const reach = Math.hypot(c.w, c.h) * r.range(0.13, 0.19);
   return (t, back, front) => {
     sources.forEach((o, n) => {
       const charge = ((t + n * every * 0.5) % every) / every;
@@ -425,7 +425,7 @@ export function energyWave(c: Scene): Draw {
           const q = (age - lag) * speed;
           if (q < 0 || q > reach) continue;
           const v = (1 - q / reach) ** 1.5 * k * (f.kind === 'remanso' ? 0.45 : 1) * (lag ? 0.6 : 1);
-          back.ring(o.x, o.y, q, 3, color, 0.72 * v, 0.72);
+          back.ring(o.x, o.y, q, 2, color, 0.72 * v, 0.72);
           back.ring(o.x, o.y, q + 1, 0, WHITE, 0.9 * v, 0.72);
           for (const p of c.planets) {
             const d = Math.abs(Math.hypot(p.x - o.x, (p.y - o.y) / 0.72) - q);
@@ -478,7 +478,7 @@ export function supernova(c: Scene): Draw {
   const colors = r.pick(NEBULAE);
   const seed = r.seed();
   const boom = clamp(D * 0.2, 12, 45);
-  const size = r.range(84, 112) * s;
+  const size = r.range(66, 90) * s;
   const core = r.pick(tones('#a8d8ff #ffe0a0 #ffb8d8'));
   return (t, back, front) => {
     const k = fade(t, D, 3, 16);
@@ -694,7 +694,11 @@ export function bombardment(c: Scene): Draw {
 
 /** Mareas de plasma: ríos de luz que serpentean entre los planetas. */
 export function plasma(c: Scene): Draw {
-  const { r, D, w, h, s } = c;
+  const { r, D, h, s } = c;
+  // Ocupa un tramo del mapa, con las puntas esfumadas.
+  const w = c.w * r.range(0.34, 0.44);
+  const west = clamp(c.spot.x - w / 2, 4, c.w - w - 4);
+  const ends = (x: number) => smooth(x / (w * 0.3)) * smooth((w - x) / (w * 0.3));
   const seed = r.seed();
   const colors = r.shuffle(tones('#60b8ff #ff80c0 #80ffc0 #ffc060 #b080ff'));
   const n = r.int(3, 6);
@@ -709,19 +713,19 @@ export function plasma(c: Scene): Draw {
       const color = colors[b % 5]!;
       const wide = (2.6 + 2 * drift(seed + b, t / 9) + (f.kind === 'crecida' ? 3 * f.k : 0)) * s;
       for (let x = Math.max(0, tail - 20); x < Math.min(w, front); x++) {
-        const k = smooth((front - x) / 40) * smooth((x - tail + 20) / 40 + (tail ? 0 : 1));
+        const k = smooth((front - x) / 40) * smooth((x - tail + 20) / 40 + (tail ? 0 : 1)) * ends(x);
         const braid = f.kind === 'trenza' ? Math.sin(x * 0.05 + t * 0.5 + (b / n) * 6.28) * 16 * s * f.k : 0;
         const y = base + (x - w / 2) * slope + Math.sin(x * 0.021 + t * 0.16 + b * 1.1) * 20 * s + Math.sin(x * 0.047 - t * 0.21 + b * 2.3) * 8 * s + (b - n / 2) * 8 * s + braid;
         const lit = 0.3 + haze(x * 1.6 - t * 24, b * 23 + 5) * 0.8;
         for (let j = -Math.ceil(wide); j <= wide; j++) {
           const v = 1 - Math.abs(j) / (wide + 0.5);
-          back.mist(x, y + j, v > 0.75 && lit > 0.75 ? WHITE : color, k * lit * v * 0.85);
+          back.mist(west + x, y + j, v > 0.75 && lit > 0.75 ? WHITE : color, k * lit * v * 0.85);
         }
       }
       for (let i = 0; i < 9; i++) {
         const x = (hash(seed, i, b) * w + t * 26) % w;
         if (x < tail || x > front - 20) continue;
-        back.glow(x, base + (x - w / 2) * slope + Math.sin(x * 0.021 + t * 0.16 + b * 1.1) * 20 * s + Math.sin(x * 0.047 - t * 0.21 + b * 2.3) * 8 * s + (b - n / 2) * 8 * s, 5, WHITE, 0.6 * fade(t, D, 14, 14));
+        back.glow(west + x, base + (x - w / 2) * slope + Math.sin(x * 0.021 + t * 0.16 + b * 1.1) * 20 * s + Math.sin(x * 0.047 - t * 0.21 + b * 2.3) * 8 * s + (b - n / 2) * 8 * s, 5 * s, WHITE, 0.6 * ends(x) * fade(t, D, 14, 14));
       }
     }
   };

@@ -3,7 +3,8 @@ import { hash, random } from './random';
 
 /** Perillas del sistema. Tiempos en segundos. */
 export const COSMOS = {
-  maxActive: 2,
+  /** Uno por vez. Con 2 o más, `compatible` decide cuáles conviven. */
+  maxActive: 1,
   /** Entre el comienzo de uno y el del siguiente, dure lo que dure. */
   gap: [4 * 60, 12 * 60],
   /** Al abrir el mapa sin nada en curso. */
@@ -76,14 +77,14 @@ export const emptyAgenda = (now: number, seed: number): Agenda => ({ active: [],
  * donde iría y el próximo se vuelve a sortear. `seed` cambia en cada paso; `milestone` es el planeta a celebrar.
  */
 export function advance(agenda: Agenda, now: number, seed: number, milestone?: string): Agenda {
-  const active = agenda.active.filter((o) => now < endOf(o) && now >= o.start);
+  const active = agenda.active.filter((o) => now < endOf(o) && now >= o.start).slice(0, COSMOS.maxActive);
   const r = random(seed);
   const next: Agenda = { ...agenda, active, seenAt: now };
   const away = now - agenda.seenAt > 5000 || now < agenda.seenAt;
   if (away && (agenda.nextAt < now || agenda.nextAt - now > COSMOS.gap[1] * 1000)) next.nextAt = now + r.range(...COSMOS.back) * 1000;
   if (!milestone && now < next.nextAt) return next;
 
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 160 && active.length < COSMOS.maxActive; i++) {
     const candidate = r.seed();
     const plan = planOf(candidate);
     if (milestone ? !plan.type.fromPlanet : agenda.recent.includes(plan.type.id)) continue;

@@ -66,7 +66,7 @@ export function pair(c: Scene): Draw {
 /** Escuadrilla: maniobra, se divide en dos y se reagrupa. */
 export function squadron(c: Scene): Draw {
   const { r, D } = c;
-  const n = r.int(4, 8);
+  const n = r.int(3, 5);
   const lead = route(c, { from: entry(c), speed: r.range(7, 11), stops: 0.25 });
   const models = fleet(c, r.pick(['scout', 'fighter', 'racer'] as const), n);
   const light = r.pick(LIGHTS);
@@ -93,12 +93,12 @@ export function squadron(c: Scene): Draw {
 /** Cargueros en fila con escoltas que patrullan los costados. */
 export function convoy(c: Scene): Draw {
   const { r, D } = c;
-  const n = r.int(3, 6);
+  const n = r.int(2, 4);
   const speed = 5.5;
   const lead = route(c, { from: entry(c), speed, stops: 0.15, tail: n * 40 * c.s + 30 });
   const haulers = fleet(c, 'cargo', n);
   const gap = r.range(36, 44) * c.s;
-  const escorts = fleet(c, 'fighter', r.int(2, 4));
+  const escorts = fleet(c, 'fighter', r.int(1, 2));
   const lights = [r.pick(LIGHTS), r.pick(LIGHTS)];
   const alarm = phases(r, D, ['marcha', 'alerta', 'marcha '] as const, 25, 60);
   const spots = escorts.map((_, i) => [r.range(0, 6.28), r.range(0.25, 0.4), i] as const);
@@ -122,7 +122,7 @@ export function convoy(c: Scene): Draw {
 export function freighter(c: Scene): Draw {
   const { r } = c;
   const model = ship('cargo', r, c.s * r.range(1.35, 1.8));
-  const ports = r.shuffle(c.planets).slice(0, r.int(1, 3)).map((p) => ({ x: p.x + r.sign() * r.range(46, 62) * c.s, y: p.y + r.range(-20, 8) * c.s }));
+  const ports = r.shuffle(c.planets).slice(0, r.int(1, 3)).map((p) => ({ x: p.x + r.sign() * (p.r + r.range(14, 24)), y: p.y + r.range(-20, 8) * c.s }));
   const trip = route(c, { from: entry(c), via: ports.length ? ports : [c.spot], stops: 1, speed: 6 });
   const light = r.pick(LIGHTS);
   const pods = Array.from({ length: r.int(2, 4) }, () => [ship('capsule', r, c.s * 1.1), r.range(7, 11), r.range(0, 1)] as const);
@@ -148,7 +148,8 @@ export function research(c: Scene): Draw {
   const { r } = c;
   const model = ship('research', r, c.s * r.range(1, 1.35));
   const targets = r.shuffle(c.planets).slice(0, r.int(2, 4));
-  const via = targets.map((p) => ({ x: p.x + r.sign() * r.range(38, 54) * c.s, y: p.y - r.range(8, 26) * c.s }));
+  const reach = c.planets[0]?.r ?? 14;
+  const via = targets.map((p) => ({ x: p.x + r.sign() * (p.r + r.range(11, 20)), y: p.y - r.range(8, 26) * c.s }));
   const trip = route(c, { from: entry(c), via: via.length ? via : [c.spot], stops: 1 });
   const light = r.pick(LIGHTS);
   const drones = Array.from({ length: r.int(1, 3) }, (_, i) => [ship('drone', r, c.s * 1.1), r.range(0.4, 0.8), i * 2.1] as const);
@@ -157,7 +158,7 @@ export function research(c: Scene): Draw {
     const at = trip.at(t);
     const goal = nearest(c, at);
     if (goal && rest > 0.03) {
-      const size = 21 * c.s;
+      const size = reach + 2;
       const y = goal.y + Math.sin(t * 0.7) * size;
       const half = Math.sqrt(Math.max(0, size * size - (y - goal.y) ** 2));
       front.line(goal.x - half, y, goal.x + half, y, light, 0.75 * rest);
@@ -167,7 +168,7 @@ export function research(c: Scene): Draw {
       const tall = Math.sqrt(Math.max(0, size * size - (m - goal.x) ** 2));
       front.line(m, goal.y - tall, m, goal.y + tall, light, 0.35 * rest);
       for (const [d, pace, phase] of drones) {
-        const ring = orbit(() => goal, 32 * c.s, pace, phase, 0.45);
+        const ring = orbit(() => goal, reach + 10, pace, phase, 0.45);
         fly(ring(t).front ? front : back, d, heading(ring), t, { light, wake: 1.4, a: rest, beat: phase });
       }
     }
@@ -198,7 +199,7 @@ export function patrol(c: Scene): Draw {
 /** Enjambre de naves chicas que dibuja figuras cambiantes, como un cardumen. */
 export function swarm(c: Scene): Draw {
   const { r, D } = c;
-  const n = r.int(14, 24);
+  const n = r.int(8, 13);
   const models = fleet(c, r.pick(['drone', 'capsule', 'fighter'] as const), n);
   const trip = route(c, { from: entry(c), speed: r.range(5, 8), tail: 60 * c.s });
   const light = r.pick(LIGHTS);
@@ -233,7 +234,7 @@ export function mothership(c: Scene): Draw {
   const a0 = r.range(-0.4, 0.4) + (r.chance(0.5) ? Math.PI : 0);
   const pace = r.range(0.25, 0.5);
   const body: Motion = (t) => ({ x: spot.x + Math.cos(a0) * (t - D / 2) * pace * Math.min(1, 200 / D), y: spot.y + Math.sin(t * 0.09) * 4, a: a0 + Math.sin(t * 0.021) * 0.35 });
-  const kids = fleet(c, 'fighter', r.int(5, 9)).map((m, i, all) => {
+  const kids = fleet(c, 'fighter', r.int(3, 5)).map((m, i, all) => {
     const [out, home] = [9 + i * 1.8, D - 16 - (all.length - i) * 1.4];
     const free = weave(r, body, r.range(60, 120) * s, r.range(34, 62) * s, r.range(0.8, 1.2));
     const ring = orbit(body, (52 + (i % 3) * 13) * s, 0.4 + (i % 3) * 0.08, (i / all.length) * 6.28, 0.5);
@@ -277,7 +278,7 @@ export function ark(c: Scene): Draw {
   const a = Math.atan2(slope, side);
   const body: Motion = (t) => ({ x: w / 2 + side * reach * (t / (D / 2) - 1), y: y0 + (t / D - 0.5) * slope * w + Math.sin(t * 0.05) * 3, a });
   const light = r.pick(LIGHTS);
-  const guides = fleet(c, 'tug', r.int(2, 4)).map((m, i) => ({ m, ring: orbit(body, model.radius * r.range(0.5, 1), r.range(0.12, 0.24), i * 1.9, 0.35) }));
+  const guides = fleet(c, 'tug', r.int(1, 3)).map((m, i) => ({ m, ring: orbit(body, model.radius * r.range(0.5, 1), r.range(0.12, 0.24), i * 1.9, 0.35) }));
   const mood = phases(r, D, ['viaje', 'faros', 'mantenimiento'] as const, 20, 50);
   return (t, back) => {
     const at = body(t);
@@ -326,7 +327,7 @@ export function sailer(c: Scene): Draw {
 /** Carrera por un circuito de puertas, con cambios de puntero y vuelta final. */
 export function race(c: Scene): Draw {
   const { r, D, spot, s } = c;
-  const n = r.int(4, 7);
+  const n = r.int(3, 4);
   const [rx, ry] = [Math.min(c.w * 0.36, r.range(95, 130) * s), Math.min(c.h * 0.34, r.range(52, 74) * s)];
   const at = { x: clamp(spot.x, rx + 14, Math.max(rx + 14, c.w - rx - 14)), y: clamp(spot.y, ry + 14, Math.max(ry + 14, c.h - ry - 14)) };
   const [k, bend] = [r.int(2, 3), r.range(0.12, 0.26)];
@@ -367,7 +368,7 @@ export function shipyard(c: Scene): Draw {
   const { r, D, spot, s } = c;
   const result = ship(r.pick(['cruiser', 'mother', 'research'] as const), r, s * 0.9);
   const a = r.range(-0.4, 0.4);
-  const crew = fleet(c, 'tug', r.int(3, 5)).map((m, i) => ({ m, ring: weave(r, () => spot, result.radius * 1.5, result.radius * 0.8, r.range(0.7, 1.1)), i }));
+  const crew = fleet(c, 'tug', r.int(2, 3)).map((m, i) => ({ m, ring: weave(r, () => spot, result.radius * 1.5, result.radius * 0.8, r.range(0.7, 1.1)), i }));
   const light = r.pick(LIGHTS);
   const sprite = spriteOf(result, a);
   const leave = D - 22;
@@ -404,7 +405,7 @@ export function shipyard(c: Scene): Draw {
 /** Salva de honor: naves grandes en línea que disparan bengalas de colores. */
 export function parade(c: Scene): Draw {
   const { r, D, s } = c;
-  const n = r.int(3, 5);
+  const n = r.int(3, 4);
   const lead = route(c, { from: entry(c), speed: 5, stops: 0.6, tail: n * 34 * s });
   const models = fleet(c, 'cruiser', n);
   const motions = squad(c, lead.at, n, 34 * s, ['columna', 'cuña']);

@@ -21,16 +21,14 @@ const occurrence = (type: string, seed: number, home?: string): Occurrence => ({
 function watch(hours: number, seed: number, step = 4000) {
   let agenda = emptyAgenda(T0, seed);
   const all: Occurrence[] = [];
-  let shared = 0;
   let crowded = 0;
   for (let now = T0, i = 0; now < T0 + hours * 3.6e6; now += step, i++) {
     agenda = advance(agenda, now, seed * 1_000_003 + i);
     for (const o of agenda.active) if (!all.includes(o)) all.push(o);
-    if (agenda.active.length === 2) shared++;
     if (agenda.active.length > COSMOS.maxActive || (agenda.active.length > 1 && agenda.active.some((o) => typeOf(o.type)!.legendary))) crowded++;
   }
   expect(crowded, 'momentos por encima del límite').toBe(0);
-  return { all, shared: shared / ((hours * 3.6e6) / step) };
+  return all;
 }
 
 describe('catálogo', () => {
@@ -79,17 +77,16 @@ describe('duración', () => {
 });
 
 describe('programa', () => {
-  it('es frecuente sin ser constante, no se repite y a veces coinciden dos', () => {
-    const { all, shared } = watch(40, 7);
+  it('es frecuente sin ser constante, no se repite y hay uno solo por vez', () => {
+    const all = watch(40, 7);
     expect(all.length / 40).toBeGreaterThan(5);
     expect(all.length / 40).toBeLessThan(12);
     all.forEach((o, i) => expect(all.slice(Math.max(0, i - COSMOS.memory), i).map((p) => p.type)).not.toContain(o.type));
     expect(new Set(all.map((o) => o.type)).size).toBeGreaterThan(38);
-    expect(shared).toBeGreaterThan(0.01);
-    expect(shared).toBeLessThan(0.4);
+    all.slice(1).forEach((o, i) => expect(o.start).toBeGreaterThanOrEqual(endOf(all[i]!)));
   });
   it('el intervalo no depende de cuánto dure el acontecimiento', () => {
-    const { all } = watch(40, 21);
+    const all = watch(40, 21);
     const gaps = all.slice(1).map((o, i) => [all[i]!.duration, (o.start - all[i]!.start) / 1000] as const);
     const mean = (list: readonly (readonly [number, number])[]) => list.reduce((s, g) => s + g[1], 0) / list.length;
     const [short, long] = [gaps.filter((g) => g[0] < 300), gaps.filter((g) => g[0] >= 300)];
@@ -127,8 +124,8 @@ describe('hitos', () => {
     expect(advance(next, endOf(o!) + 1, 10).active.filter((x) => x.start === o!.start)).toEqual([]);
   });
   it('no pasan el límite', () => {
-    const full: Agenda = { active: [occurrence('cometa', 5), occurrence('pareja', 9)], recent: [], nextAt: T0 + 900_000, seenAt: T0 };
-    expect(advance(full, T0 + 1000, 1, 'finanzas').active).toHaveLength(2);
+    const full: Agenda = { active: [occurrence('cometa', 5)], recent: [], nextAt: T0 + 900_000, seenAt: T0 };
+    expect(advance(full, T0 + 1000, 1, 'finanzas').active.map((o) => o.type)).toEqual(['cometa']);
   });
   it('se celebra una parte, siempre la misma, y solo lo reciente', () => {
     const feats = Array.from({ length: 400 }, (_, i) => ({ key: `h:finanzas/meta-${i}`, appId: 'finanzas' }));
