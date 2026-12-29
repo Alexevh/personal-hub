@@ -25,6 +25,8 @@ export interface World {
   recent: number;
   /** Días sin actividad si se desvió; null si va bien o no está integrada. */
   drift: number | null;
+  /** Días sin actividad si su proyecto ya se cumplió: descansa, no se desvió. */
+  resting: number | null;
   colony: Colony;
 }
 
@@ -40,7 +42,9 @@ export function useDashboard() {
       const linked = isLinked(app.connection);
       const last = past.find((a) => a.appId === app.appId);
       const quiet = last ? daysBetween(last.day, today) : null;
-      return { app, linked, recent: week.filter((a) => a.appId === app.appId).length, drift: linked && quiet !== null && quiet > DRIFT_DAYS ? quiet : null, colony: colonyOf(app.appId, past, rewards, today) };
+      const colony = colonyOf(app.appId, past, today);
+      const idle = linked && quiet !== null && quiet > DRIFT_DAYS ? quiet : null;
+      return { app, linked, recent: week.filter((a) => a.appId === app.appId).length, drift: colony.finished ? null : idle, resting: colony.finished ? idle : null, colony };
     });
     const open = missions
       .map((mission): OpenMission => {

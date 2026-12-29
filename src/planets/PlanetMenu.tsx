@@ -10,10 +10,10 @@ import { formatPopulation } from './colony';
 import { WORLD_TYPES } from './render';
 
 /** Ficha del planeta, junto a él. No bloquea el resto: se cierra con Escape, afuera o con la cruz. */
-export function PlanetMenu({ world, x, y, onClose }: { world: World; x: number; y: number; onClose: (refocus: boolean) => void }) {
+export function PlanetMenu({ world, partners, x, y, onClose }: { world: World; partners: { name: string; days: number }[]; x: number; y: number; onClose: (refocus: boolean) => void }) {
   const { activity, today } = useHub();
   const ref = useRef<HTMLDivElement>(null);
-  const { app, colony, linked, recent, drift } = world;
+  const { app, colony, linked, recent, drift, resting } = world;
   // Va arriba solo si entra: en pantallas chicas taparía el encabezado y la cruz quedaría afuera.
   const [above, setAbove] = useState<boolean | null>(null);
   useLayoutEffect(() => {
@@ -28,6 +28,7 @@ export function PlanetMenu({ world, x, y, onClose }: { world: World; x: number; 
   if (app.manifest?.xp !== undefined) facts.push(['XP en la app', app.manifest.xp.toLocaleString('es')]);
   if (goals.length) facts.push(['Objetivos', `${goals.filter((g) => g.completed).length} de ${goals.length}`]);
   if (linked) facts.push(['Últimos 7 días', recent === 1 ? '1 evento' : `${recent} eventos`]);
+  if (colony.year.weeks) facts.push(['Semanas activas del año', `${colony.year.active} de ${colony.year.weeks}`]);
 
   useEffect(() => {
     if (above === null) return; // Todavía sin ubicar: desplazar ahora apuntaría al lugar equivocado.
@@ -56,7 +57,7 @@ export function PlanetMenu({ world, x, y, onClose }: { world: World; x: number; 
       role="dialog"
       aria-label={app.name}
       tabIndex={-1}
-      className="rise absolute z-10 w-72 scroll-mt-20 scroll-mb-24 rounded-sm border border-[#3a6078] bg-surface p-4 shadow-[0_12px_40px_#000c] outline-none"
+      className="rise absolute z-10 max-h-[calc(100dvh-10.5rem)] w-72 scroll-mt-20 scroll-mb-24 overflow-y-auto sm:max-h-none rounded-sm border border-[#3a6078] bg-surface p-4 shadow-[0_12px_40px_#000c] outline-none"
       style={{ left: `clamp(0px, calc(${x}% - 9rem), calc(100% - 18rem))`, ...(!above ? { top: `calc(${y}% + 2.6rem)` } : { bottom: `calc(${100 - y}% + 2.6rem)` }) }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -66,11 +67,14 @@ export function PlanetMenu({ world, x, y, onClose }: { world: World; x: number; 
       {linked ? (
         <>
           {drift !== null && <p className="mt-2 text-danger">Sin señales hace {drift} días. Registrá algo y vuelven las luces.</p>}
+          {resting !== null && <p className="mt-2 text-brass">Misión cumplida. El planeta descansa hace {resting} días.</p>}
           <dl className="mt-2.5">
             {([['Población', formatPopulation(colony.population)], ...facts] as [string, string][]).map(([k, v]) => <div key={k} className="flex justify-between gap-3 border-t border-line py-1"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}
           </dl>
           {last && <p className="border-t border-line py-1.5 text-sm text-muted">{relativeDay(last.day, today)}: {last.description}</p>}
-          {colony.improvements.length > 0 && <p className="border-t border-line py-1.5 text-sm">Construido: {colony.improvements.join(', ').toLowerCase()}.</p>}
+          {colony.improvements.length > 0 && <p className="hidden border-t border-line py-1.5 text-sm sm:block">Construido: {colony.improvements.join(', ').toLowerCase()}.</p>}
+          {colony.monuments.length > 0 && <p className="border-t border-line py-1.5 text-sm">Monumentos: {colony.monuments.slice(-4).map((m) => (m.kind === 'logro' ? `${m.title} (${m.year})` : `${m.kind} ${m.year}`)).join(', ')}.</p>}
+          {partners.length > 0 && <p className="border-t border-line py-1.5 text-sm">Comercia con {partners.map((p) => `${p.name} (${p.days})`).join(' y ')}: días en común en cuatro semanas.</p>}
           {colony.next ? (
             <div className="border-t border-line pt-2"><p className="mb-1.5 flex justify-between gap-2 text-sm"><span>Próxima mejora: {colony.next.improvement.toLowerCase()}</span><span className="text-muted tabular-nums">{colony.next.into}/{colony.next.needed}</span></p><Meter value={colony.next.into} max={colony.next.needed} label={`Avance hacia ${colony.next.improvement.toLowerCase()}`} /></div>
           ) : <p className="border-t border-line pt-2 text-sm text-brass">Desarrollo completo.</p>}

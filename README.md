@@ -22,18 +22,27 @@ Si todavía no tenés datos, **Configuración → Cargar la demostración** agre
 
 Al tocar un planeta se abre su ficha, con un resumen y el botón para ir a la aplicación.
 
-Cada evento suma 10 puntos, con un tope de 5 eventos por día. También suma el XP de las misiones que esa aplicación ayudó a cumplir.
+El planeta crece con la constancia, no con la cantidad de registros. Cada semana, el primer día con actividad suma 20 puntos, el segundo 10 y el tercero 5. Así una aplicación diaria avanza más que una semanal, pero ninguna se completa en pocos meses: con uso diario las naves llegan hacia septiembre y el anillo, el segundo año.
 
 | Puntos | Etapa | Mejora |
 | ---: | --- | --- |
-| 10 | Puesto de avanzada | Primeras luces |
-| 100 | Colonia | Satélite |
-| 300 | Mundo habitado | Ciudades |
+| 20 | Puesto de avanzada | Primeras luces |
+| 120 | Colonia | Satélite |
+| 350 | Mundo habitado | Ciudades |
 | 700 | Puerto espacial | Estación orbital |
-| 1500 | Potencia comercial | Naves mercantes |
-| 3000 | Capital del sector | Anillo orbital |
+| 1200 | Potencia comercial | Naves mercantes |
+| 2400 | Capital del sector | Anillo orbital |
 
-Después de dos semanas sin actividad se apagan las luces, pero lo construido no se pierde.
+Después de dos semanas sin actividad se apagan las luces, pero lo construido no se pierde. Tampoco se reinicia al cambiar el año, aunque la aplicación empiece de cero.
+
+Los monumentos se ven sobre el horizonte del planeta:
+
+- **Uno por año cerrado**, según las semanas con actividad: oro desde el 75 %, plata desde el 50 % y bronce desde el 25 %. El primer año cuenta desde el primer registro y necesita al menos ocho semanas.
+- **Un faro por logro**, uno por año como máximo: llegar al peso objetivo, cumplir las metas anuales de lectura o terminar una obra.
+
+Si el logro era el proyecto de la aplicación, como el peso objetivo, el planeta queda en «misión cumplida» en lugar de «sin señales» cuando dejás de registrar.
+
+Desde los 1200 puntos, las naves mercantes viajan a otros planetas. Eligen los que tuvieron actividad los mismos días en las últimas cuatro semanas: cuantos más días en común, más tráfico. Son pocas y lentas, tres viajes a la vez como máximo.
 
 ### Misiones
 

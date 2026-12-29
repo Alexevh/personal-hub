@@ -47,18 +47,20 @@ El tema oscuro es **El Primer Radiante** y el claro, **Multivac**. Comparten dat
 
 En el Primer Radiante cada app es un planeta en pixel art, dibujado por código en `src/planets/render.ts`. El tipo de mundo sale del color de la app y el relieve, de su identificador, así que siempre es el mismo.
 
-Se desarrolla con puntos: 10 por evento (hasta 5 eventos por día) más el XP de las misiones que ayudó a cumplir. El XP propio de cada app no cuenta, porque cada una usa su escala.
+Se desarrolla con puntos por constancia: 20, 10 y 5 por el primer, segundo y tercer día con actividad de cada semana. El techo es de 35 por semana, así que completar un planeta lleva al menos 69 semanas. No cuentan la cantidad de eventos ni el XP de las misiones o de cada app: serían ventajas para la que más registra.
 
 | Puntos | Etapa | Mejora |
 | --- | --- | --- |
-| 10 | Puesto de avanzada | Primeras luces |
-| 100 | Colonia | Satélite |
-| 300 | Mundo habitado | Ciudades |
+| 20 | Puesto de avanzada | Primeras luces |
+| 120 | Colonia | Satélite |
+| 350 | Mundo habitado | Ciudades |
 | 700 | Puerto espacial | Estación orbital |
-| 1500 | Potencia comercial | Naves mercantes |
-| 3000 | Capital del sector | Anillo orbital |
+| 1200 | Potencia comercial | Naves mercantes |
+| 2400 | Capital del sector | Anillo orbital |
 
-El desarrollo se calcula a partir de los eventos y las recompensas: no se guarda aparte. Más de 14 días sin actividad apaga las luces, pero no quita mejoras. Etapas y puntos se ajustan en `src/planets/colony.ts`.
+El desarrollo se calcula a partir de los eventos: no se guarda aparte ni se reinicia con el año. Los monumentos salen de lo mismo: uno por año cerrado, según la proporción de semanas activas, y uno por logro (categorías `hito` y `proyecto`). Más de 14 días sin actividad apaga las luces, pero no quita mejoras. Etapas y puntos se ajustan en `src/planets/colony.ts`.
+
+Las naves viajan según `src/planets/trade.ts`: una ruta une planetas con actividad los mismos días de las últimas cuatro semanas, y pesa según cuántos sean. La posición sale solo del reloj, sin estado, así el mapa y las órbitas coinciden: la nave que viaja falta en la órbita de su planeta. Con «reducir movimiento» no hay viajes.
 
 ## Predicción
 

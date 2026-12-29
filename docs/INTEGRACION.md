@@ -42,7 +42,7 @@ Para publicar eventos sueltos, sin mandar la lista completa, están `publishHubS
 - **`appId`**: el de la ficha en el hub. Para las apps sugeridas es el nombre del repositorio: `fitness-tracker`, `reading-tracker`, `homefinance`, `investment-tracker`, `atelier-journal`.
 - **`id` del evento**: estable, por ejemplo el id del registro original. Republicar con el mismo id corrige; con otro id se cuenta dos veces.
 - **`date`**: `YYYY-MM-DD` si solo importa el día, o ISO con hora.
-- **`category`**: es lo que filtran las misiones. Una misión puede pedir varias, separadas por comas. Las que se usan están en la tabla del final.
+- **`category`**: es lo que filtran las misiones. Una misión puede pedir varias, separadas por comas. Las que se usan están en la tabla del final. Dos tienen un significado propio: `hito` deja un monumento en el planeta (uno por año como máximo) y `proyecto` además da por terminado el proyecto de la app, así dejar de registrar no se muestra como abandono.
 - **Privacidad**: publicá lo mínimo. «Gasto registrado» alcanza; el monto no hace falta.
 - Límites: 5000 eventos por app (quedan los más recientes) y 500 por llamada a `publishHubSummary` sin `replaceEvents`.
 
@@ -66,11 +66,11 @@ En desarrollo la app y el hub están en puertos distintos, o sea en orígenes di
 
 | App | Código | Categorías |
 | --- | --- | --- |
-| Fitness Tracker | `js/hub.js` | `peso`, `medidas`, `entrenamiento` (pesas y series), `karate`, `bienestar` (pasos y sueño, un evento por día), `ayuno` |
-| The Library Quest | `src/hub/` | `lectura`, `libro` (terminado) |
+| Fitness Tracker | `js/hub.js` | `proyecto` o `hito` (peso objetivo alcanzado), `peso`, `medidas`, `entrenamiento` (pesas y series), `karate`, `bienestar` (pasos y sueño, un evento por día), `ayuno` |
+| The Library Quest | `src/hub/` | `lectura`, `libro` (terminado), `hito` (metas del año) |
 | Finanzas del Hogar | `src/hub/` | `gasto`, `ingreso`, `ahorro` |
 | Portfolio Tracker | `src/hub/` | `inversion` (acciones y opciones), `dividendo`, `efectivo` |
-| Atelier | `src/hub/` | `pintura` (sesiones), `obra` (iniciada o terminada), `idea` |
+| Atelier | `src/hub/` | `pintura` (sesiones), `obra` (iniciada), `hito` (obra terminada), `idea` |
 
 Ninguna publica importes, tickers, peso ni notas. Library Quest y Atelier incluyen el título del libro o de la obra.
 

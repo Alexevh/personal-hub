@@ -2,6 +2,8 @@
  * Planetas en pixel art, al estilo de los juegos VGA: pocos colores, sombreado por tramado y píxeles grandes.
  * Todo se calcula: no hay imágenes. El tipo de mundo sale del color de la app y el relieve, de su identificador.
  */
+import type { Monument } from './colony';
+
 export const SIZE = 72;
 const C = SIZE / 2;
 const TW = 160;
@@ -121,6 +123,9 @@ export interface PlanetLook {
   linked: boolean;
   /** Sin actividad hace tiempo: las luces se apagan. */
   quiet: boolean;
+  monuments?: Monument[];
+  /** Una de las dos naves está de viaje. */
+  shipAway?: boolean;
 }
 
 const LIGHTS_BY_STAGE = [0, 45, 80, 180, 205, 230, 255];
@@ -138,7 +143,7 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, model: PlanetModel, lo
   };
   const { stage } = look;
   const radius = 15 + Math.min(stage, 4);
-  const orbiters = orbit(stage, time);
+  const orbiters = orbit(stage, time, look.shipAway);
   const ring = stage >= 6 ? ringPixels(radius + 5, time) : [];
   for (const p of ring) if (p.back) put(p.x, p.y, p.color, 0.6);
   for (const o of orbiters) if (o.back) sprite(o, put);
@@ -169,6 +174,7 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, model: PlanetModel, lo
       else put(px, py, cloudy ? [236, 242, 248] : model.world.ramp[model.surface[at]!]!, shade);
     }
   }
+  raiseMonuments(look.monuments ?? [], radius, put);
   for (const p of ring) if (!p.back) put(p.x, p.y, p.color);
   for (const o of orbiters) if (!o.back) sprite(o, put);
   ctx.putImageData(image, 0, 0);
@@ -184,7 +190,7 @@ interface Orbiter {
   dir: 1 | -1;
 }
 
-function orbit(stage: number, time: number): Orbiter[] {
+function orbit(stage: number, time: number, shipAway = false): Orbiter[] {
   const at = (kind: Kind, distance: number, tilt: number, speed: number, phase: number): Orbiter => {
     const t = time * speed + phase;
     const [u, v] = [Math.cos(t) * distance, Math.sin(t) * distance * 0.32];
@@ -193,7 +199,8 @@ function orbit(stage: number, time: number): Orbiter[] {
   const list: Orbiter[] = [];
   if (stage >= 2) list.push(at('satellite', 25, -0.5, 0.55, 0.6));
   if (stage >= 4) list.push(at('station', 29, 0.35, 0.22, 2.4));
-  if (stage >= 5) list.push(at('ship', 32, -0.12, 0.4, 4), at('ship', 32, -0.12, 0.4, 5.1));
+  if (stage >= 5) list.push(at('ship', 32, -0.12, 0.4, 4));
+  if (stage >= 5 && !shipAway) list.push(at('ship', 32, -0.12, 0.4, 5.1));
   return list;
 }
 
@@ -211,6 +218,28 @@ function sprite(o: Orbiter, put: (x: number, y: number, c: RGB, k?: number) => v
   rows.forEach((row, y) => {
     const cells = o.kind === 'ship' && o.dir < 0 ? [...row].reverse() : [...row];
     cells.forEach((c, x) => PIXELS[c] && put(x0 + x, y0 + y, PIXELS[c], o.back ? 0.8 : 1));
+  });
+}
+
+/** Lugares sobre el horizonte norte, del centro hacia los costados. Entran los últimos siete. */
+const SITES = [0, -0.36, 0.36, -0.72, 0.72, -1.08, 1.08];
+const OBELISK = ['.m.', '.m.', '.m.', 'mdm'];
+const BEACON = ['.y.', 'yyy', '.y.', '.w.', 'wgw'];
+const METALS: Record<Monument['kind'], [RGB, RGB]> = {
+  oro: [[255, 210, 90], [190, 130, 30]],
+  plata: [[214, 224, 234], [130, 146, 162]],
+  bronce: [[214, 140, 84], [140, 80, 44]],
+  logro: [[255, 244, 190], [255, 206, 110]],
+};
+
+/** Un obelisco por año cerrado y un faro por logro. No giran con el planeta, para poder contarlos. */
+function raiseMonuments(monuments: Monument[], radius: number, put: (x: number, y: number, c: RGB, k?: number) => void): void {
+  monuments.slice(-SITES.length).forEach(({ kind }, i) => {
+    const rows = kind === 'logro' ? BEACON : OBELISK;
+    const x0 = Math.round(C + Math.sin(SITES[i]!) * radius) - 1;
+    const y0 = Math.round(C - Math.cos(SITES[i]!) * radius) - rows.length + 1;
+    const [m, d] = METALS[kind];
+    rows.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && put(x0 + x, y0 + y, c === 'm' ? m : c === 'd' ? d : PIXELS[c]!)));
   });
 }
 

@@ -80,10 +80,10 @@ export function MultivacCenter({ data }: { data: DashboardData }) {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <Screen data={data} />
         <section aria-label="Unidades" className="framed flex flex-col divide-y divide-line px-4 py-1">
-          {worlds.map(({ app, linked, recent, drift }) => (
+          {worlds.map(({ app, linked, recent, drift, resting }) => (
             <div key={app.appId} className="flex min-h-16 flex-1 items-center gap-3 py-2">
               <span className={`lamp ${drift !== null ? 'alarm' : linked ? 'on' : ''}`} aria-hidden />
-              <div className="min-w-0 flex-1"><h3 className="text-lg leading-tight">{app.name}</h3><p className="text-sm text-muted">{drift !== null ? `Sin actividad hace ${drift} días` : !linked ? 'Acceso directo' : app.manifest?.level !== undefined ? `Nivel ${app.manifest.level}` : 'Conectada'}</p></div>
+              <div className="min-w-0 flex-1"><h3 className="text-lg leading-tight">{app.name}</h3><p className="text-sm text-muted">{resting !== null ? 'Misión cumplida' : drift !== null ? `Sin actividad hace ${drift} días` : !linked ? 'Acceso directo' : app.manifest?.level !== undefined ? `Nivel ${app.manifest.level}` : 'Conectada'}</p></div>
               {linked && <span className="digits" title="Eventos en los últimos 7 días"><span className="sr-only">Eventos en 7 días: </span>{String(Math.min(recent, 99)).padStart(2, '0')}</span>}
               <a href={app.url} target="_blank" rel="noopener" className={buttonClass()}>Abrir<span className="sr-only"> {app.name} en una pestaña nueva</span></a>
             </div>

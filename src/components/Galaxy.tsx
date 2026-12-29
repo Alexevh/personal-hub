@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GlobalLevel } from '../missions/level';
 import { Planet } from '../planets/Planet';
 import { PlanetMenu } from '../planets/PlanetMenu';
+import { Ships } from '../planets/Ships';
+import { tradeRoutes } from '../planets/trade';
+import { useHub } from '../state/HubProvider';
 import type { World } from './useDashboard';
 
 const EQUATIONS = ['∂ψ/∂t', '∑ pᵢ log pᵢ', '∇²φ = ρ', 'dN/dt', '∫ f(x) dx', 'λ₁ > 0', 'P(A|B)', 'Δx ≈ 0,3', 'lim n→∞', 'σ² = 1,7', '∂²u/∂x²', 'Ω(t)', 'x̄ ± 2σ'];
@@ -57,6 +60,11 @@ function draw(canvas: HTMLCanvasElement, w: number, h: number, nodes: { x: numbe
 
 /** Cada app es un planeta que se desarrolla con su actividad. Al elegirlo se abre su ficha. */
 export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel }) {
+  const { activity, today } = useHub();
+  const routes = useMemo(
+    () => tradeRoutes(worlds.slice(0, MAX_WORLDS).map((w) => ({ appId: w.app.appId, stage: w.colony.stage, active: w.linked && w.drift === null && w.resting === null })), activity, today),
+    [worlds, activity, today],
+  );
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -87,12 +95,14 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
     };
   }, [size, layout]);
 
+  const toPixels = ({ x, y }: { x: number; y: number }) => ({ x: (x * size.w) / 100, y: (y * size.h) / 100 });
+  const partners = (routes.get(openId) ?? []).slice(0, 2).map((p) => ({ ...p, name: worlds.find((w) => w.app.appId === p.appId)!.app.name }));
   const selected = nodes.find((n) => n.world.app.appId === openId);
   const close = useCallback((refocus: boolean) => {
     if (refocus) box.current?.querySelector<HTMLElement>('.world[aria-expanded=true]')?.focus();
     setOpenId('');
   }, []);
-  const describe = ({ linked, drift, colony }: World) => (drift !== null ? `sin señales hace ${drift} días` : linked ? colony.name.toLowerCase() : 'sin integrar');
+  const describe = ({ linked, drift, resting, colony }: World) => (resting !== null ? 'misión cumplida' : drift !== null ? `sin señales hace ${drift} días` : linked ? colony.name.toLowerCase() : 'sin integrar');
   return (
     <section aria-label="Galaxia de aplicaciones" ref={box} className="relative h-[33rem] sm:h-[35rem]">
       <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden />
@@ -103,18 +113,19 @@ export function Galaxy({ worlds, level }: { worlds: World[]; level: GlobalLevel 
           return <path key={world.app.appId} d={path} className={lit ? 'route' : undefined} stroke={lit ? '#ffce8c' : world.drift !== null ? '#ff6f5e' : '#7fa3b8'} strokeOpacity={lit ? 0.7 : 0.5} strokeDasharray={lit ? undefined : '2 7'} vectorEffect="non-scaling-stroke" />;
         })}
       </svg>
+      <Ships routes={routes} places={new Map(nodes.map((n) => [n.world.app.appId, toPixels(n)]))} center={toPixels(CENTER)} size={size} />
       <div className="pointer-events-none absolute -translate-1/2 text-center" style={{ left: `${CENTER.x}%`, top: `${CENTER.y}%`, textShadow: '0 0 14px #7a3d10, 0 0 4px #7a3d10' }}>
         <span className="block font-display text-5xl leading-none text-white">{level.level}</span>
         <span className="font-math text-sm text-[#ffe9c8] italic">nivel global</span>
       </div>
       {nodes.map(({ world, x, y }) => (
         <button key={world.app.appId} type="button" className="world" aria-haspopup="dialog" aria-expanded={openId === world.app.appId} aria-label={`${world.app.name}: ${describe(world)}`} onClick={() => setOpenId(openId === world.app.appId ? '' : world.app.appId)} style={{ left: `${x}%`, top: `${y}%` }}>
-          <Planet appId={world.app.appId} color={world.app.color} stage={world.colony.stage} linked={world.linked} quiet={world.drift !== null} className="planet" />
+          <Planet appId={world.app.appId} color={world.app.color} stage={world.colony.stage} linked={world.linked} quiet={world.drift !== null} monuments={world.colony.monuments} routes={routes} className="planet" />
           <span className="block leading-tight font-medium">{world.app.name}</span>
           <span className={`block font-math text-sm leading-tight italic ${world.drift !== null ? 'text-danger' : 'text-[#b3cfe0]'}`}>{describe(world)}</span>
         </button>
       ))}
-      {selected && <PlanetMenu world={selected.world} x={selected.x} y={selected.y} onClose={close} />}
+      {selected && <PlanetMenu world={selected.world} partners={partners} x={selected.x} y={selected.y} onClose={close} />}
       {worlds.length > MAX_WORLDS && <p className="absolute right-0 bottom-0 text-sm text-muted">Y {worlds.length - MAX_WORLDS} más en las fichas.</p>}
     </section>
   );

@@ -22,9 +22,9 @@ async function publishExamples() {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const apps = [
-    ['fitness-tracker', 'Fitness Tracker', 'dumbbell', 230, 0.72, [['Entrenamiento de fuerza', 'entrenamiento'], ['Pasos y sueño registrados', 'bienestar'], ['Entrenamiento de karate', 'karate'], ['Pesaje registrado', 'peso']], { level: 9, xp: 2480, stats: { 'Días seguidos con registro': 12 }, goals: [['Pesas de la semana', 110, 150, 'min'], ['Karate de la semana', 3, 3, 'h']] }],
-    ['reading-tracker', 'The Library Quest', 'book-open', 130, 0.62, [['Lectura de «Fundación», 24 páginas', 'lectura'], ['Lectura de «Yo, robot», 18 páginas', 'lectura']], { level: 4, xp: 2310, stats: { 'Racha de lectura (días)': 9 }, goals: [['Libros del año', 9, 12, 'libros'], ['Páginas del año', 3120, 4000, 'páginas']] }],
-    ['homefinance', 'Finanzas del Hogar', 'coins', 360, 0.92, [['Gasto registrado', 'gasto'], ['Gasto diario registrado', 'gasto'], ['Ingreso registrado', 'ingreso']], { stats: { 'Movimientos del mes': 41 }, goals: [['Saldos de ahorro del mes', 3, 4, 'cuentas']] }],
+    ['fitness-tracker', 'Fitness Tracker', 'dumbbell', 330, 0.72, [['Entrenamiento de fuerza', 'entrenamiento'], ['Pasos y sueño registrados', 'bienestar'], ['Entrenamiento de karate', 'karate'], ['Pesaje registrado', 'peso']], { level: 9, xp: 2480, stats: { 'Días seguidos con registro': 12 }, goals: [['Pesas de la semana', 110, 150, 'min'], ['Karate de la semana', 3, 3, 'h']] }],
+    ['reading-tracker', 'The Library Quest', 'book-open', 170, 0.62, [['Lectura de «Fundación», 24 páginas', 'lectura'], ['Lectura de «Yo, robot», 18 páginas', 'lectura']], { level: 4, xp: 2310, stats: { 'Racha de lectura (días)': 9 }, goals: [['Libros del año', 9, 12, 'libros'], ['Páginas del año', 3120, 4000, 'páginas']] }],
+    ['homefinance', 'Finanzas del Hogar', 'coins', 760, 0.92, [['Gasto registrado', 'gasto'], ['Gasto diario registrado', 'gasto'], ['Ingreso registrado', 'ingreso']], { stats: { 'Movimientos del mes': 41 }, goals: [['Saldos de ahorro del mes', 3, 4, 'cuentas']] }],
     ['investment-tracker', 'Portfolio Tracker', 'chart-line', 120, 0.32, [['Compra registrada', 'inversion'], ['Dividendo cobrado', 'dividendo'], ['Opción vendida', 'inversion']], { stats: { 'Posiciones abiertas': 8 } }],
     ['atelier-journal', 'Atelier', 'palette', 60, 0.24, [['Sesión de pintura en «Marina»', 'pintura'], ['Idea anotada', 'idea']], { stats: { 'Obras en curso': 2 } }],
   ];
@@ -35,6 +35,8 @@ async function publishExamples() {
       const [description, category] = kinds[Math.floor(random() * kinds.length)];
       recentEvents.push({ id: `ejemplo-${i}`, date: day(i), description, category });
     }
+    const achieved = { 'fitness-tracker': [40, 'Objetivo de peso alcanzado', 'proyecto'], 'atelier-journal': [20, 'Obra terminada: «Marina»', 'hito'] }[appId];
+    if (achieved) recentEvents.push({ id: 'ejemplo-logro', date: day(achieved[0]), description: achieved[1], category: achieved[2] });
     const result = await window.PersonalHubClient.publishHubSummary(
       { appId, appName, appDescription: '', appUrl: `https://alexevh.github.io/${appId}/`, icon, ...rest, recentEvents, goals: goals.map(([name, current, target, unit]) => ({ id: name, name, current, target, unit, completed: current >= target })) },
       { replaceEvents: true },
@@ -73,7 +75,7 @@ try {
   await page.setViewportSize({ width: 1360, height: 1000 }); // Que la ficha entre sin desplazar la página.
   await page.getByRole('button', { name: /^Fitness Tracker:/ }).click();
   await page.waitForTimeout(600);
-  await shot('ficha', { clip: { x: 0, y: 0, width: 1000, height: 860 } });
+  await shot('ficha', { clip: { x: 0, y: 0, width: 1000, height: 930 } });
   await page.setViewportSize({ width: 1360, height: 860 });
   await page.keyboard.press('Escape');
   await go('/calendario');
