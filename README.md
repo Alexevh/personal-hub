@@ -38,7 +38,7 @@ Después de dos semanas sin actividad se apagan las luces, pero lo construido no
 Los monumentos se ven sobre el horizonte del planeta:
 
 - **Uno por año cerrado**, según las semanas con actividad: oro desde el 75 %, plata desde el 50 % y bronce desde el 25 %. El primer año cuenta desde el primer registro y necesita al menos ocho semanas.
-- **Un faro por logro**, uno por año como máximo: llegar al peso objetivo, cumplir las metas anuales de lectura o terminar una obra.
+- **Un faro por logro**, uno por año como máximo: llegar al peso objetivo, cumplir las metas anuales de lectura, la de ahorro en Finanzas o la de ingresos en Portfolio, o terminar una obra.
 
 Si el logro era el proyecto de la aplicación, como el peso objetivo, el planeta queda en «misión cumplida» en lugar de «sin señales» cuando dejás de registrar.
 

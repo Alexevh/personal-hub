@@ -68,8 +68,8 @@ En desarrollo la app y el hub están en puertos distintos, o sea en orígenes di
 | --- | --- | --- |
 | Fitness Tracker | `js/hub.js` | `proyecto` o `hito` (peso objetivo alcanzado), `peso`, `medidas`, `entrenamiento` (pesas y series), `karate`, `bienestar` (pasos y sueño, un evento por día), `ayuno` |
 | The Library Quest | `src/hub/` | `lectura`, `libro` (terminado), `hito` (metas del año) |
-| Finanzas del Hogar | `src/hub/` | `gasto`, `ingreso`, `ahorro` |
-| Portfolio Tracker | `src/hub/` | `inversion` (acciones y opciones), `dividendo`, `efectivo` |
+| Finanzas del Hogar | `src/hub/` | `gasto`, `ingreso`, `ahorro`, `hito` (meta de ahorro del año) |
+| Portfolio Tracker | `src/hub/` | `inversion` (acciones y opciones), `dividendo`, `efectivo`, `hito` (meta de ingresos del año) |
 | Atelier | `src/hub/` | `pintura` (sesiones), `obra` (iniciada), `hito` (obra terminada), `idea` |
 
 Ninguna publica importes, tickers, peso ni notas. Library Quest y Atelier incluyen el título del libro o de la obra.
