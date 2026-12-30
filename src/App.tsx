@@ -1,5 +1,5 @@
 import {
-  Archive, CalendarDays, ChartColumn, Compass, Ellipsis, LayoutGrid, Repeat, Scroll, Settings as SettingsIcon, Swords, type LucideIcon,
+  Activity, Atom, CalendarDays, ChartColumn, Compass, Database, Ellipsis, LayoutGrid, Repeat, Rocket, Settings as SettingsIcon, type LucideIcon,
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -21,11 +21,11 @@ const StatsPage = lazy(() => import('./pages/StatsPage'));
 
 const NAV: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Centro', icon: Compass },
-  { to: '/misiones', label: 'Misiones', icon: Swords },
+  { to: '/misiones', label: 'Misiones', icon: Rocket },
   { to: '/calendario', label: 'Calendario', icon: CalendarDays },
-  { to: '/actividad', label: 'Actividad', icon: Scroll },
+  { to: '/actividad', label: 'Actividad', icon: Activity },
   { to: '/estadisticas', label: 'Estadísticas', icon: ChartColumn },
-  { to: '/respaldos', label: 'Respaldos', icon: Archive },
+  { to: '/respaldos', label: 'Respaldos', icon: Database },
   { to: '/aplicaciones', label: 'Aplicaciones', icon: LayoutGrid },
   { to: '/configuracion', label: 'Configuración', icon: SettingsIcon },
 ];
@@ -54,7 +54,7 @@ function Navigation() {
   return (
     <>
       <aside className="side">
-        <Link to="/" className="brand"><img src="./icon.svg" alt="" />Personal Hub</Link>
+        <Link to="/" className="brand"><img src="./icon.svg" alt="" /><Atom size={24} strokeWidth={1.5} aria-hidden />Personal Hub</Link>
         <nav aria-label="Secciones">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'}><Icon size={18} aria-hidden />{label}</NavLink>

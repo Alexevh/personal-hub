@@ -141,7 +141,7 @@ export function HubProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!choice) return;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#b9bfb9' : '#040a10');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#070c0b' : '#040a10');
     try {
       localStorage.setItem('personal-hub:theme', choice);
     } catch {

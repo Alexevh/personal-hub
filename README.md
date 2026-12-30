@@ -71,9 +71,11 @@ Con cuatro semanas de historial, el centro muestra también la probabilidad de c
 
 ### Dos consolas
 
-El botón de arriba cambia entre **El Primer Radiante**, oscura, y **Multivac**, clara. Muestran los mismos datos.
+El botón de arriba cambia entre **El Primer Radiante**, un mapa de planetas, y **Multivac**, una terminal. Muestran los mismos datos.
 
-![Consola Multivac: terminal verde, luces por aplicación, cintas y tarjetas perforadas](docs/img/multivac.png)
+A Multivac le podés escribir: entiende palabras como «falta», «tendencia», «historial», «respaldos», «nivel» o el nombre de una aplicación, y contesta con tus datos. No usa inteligencia artificial ni conexión.
+
+![Consola Multivac: terminal verde con un campo para consultar, luces por aplicación, constancia, cintas y misiones](docs/img/multivac.png)
 
 También funciona en el celular, y se puede instalar y usar sin conexión.
 

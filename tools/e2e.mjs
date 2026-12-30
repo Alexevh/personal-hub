@@ -283,6 +283,15 @@ const scenarios = {
     await screen.getByText(/si seguís igual: cerca de \d+/).waitFor();
     await screen.getByRole('button', { name: '¿Qué hice?' }).click();
     await screen.getByText('Sesión de kata').first().waitFor();
+    const consult = async (text) => {
+      await screen.getByLabel('Consultar a Multivac').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await consult('¿Se puede revertir la entropía?');
+    await screen.getByText(/Datos insuficientes para una respuesta significativa/).waitFor();
+    await consult('¿cómo va el dojo?');
+    await screen.getByText(/eventos? en 7 días/).last().waitFor();
+    await screen.getByText('Sesión de kata').first().waitFor();
     await page.getByRole('button', { name: /^Primer Radiante/ }).click();
     await see(page, /probabilidad de cumplirla: \d+ %/);
     await galaxy.getByRole('button', { name: /^Dojo de prueba: colonia/ }).click();

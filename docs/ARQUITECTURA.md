@@ -41,7 +41,7 @@ src/sw.js              Service worker
 
 ## Las dos consolas
 
-El tema oscuro es **El Primer Radiante** y el claro, **Multivac**. Comparten datos (`src/components/useDashboard.ts`) y componentes; cambian las variables de `src/index.css` y la pantalla principal (`RadiantCenter` y `MultivacCenter`). Los iconos salen de `public/icon.svg` con `node tools/icons.mjs`.
+El tema `dark` es **El Primer Radiante** y el `light`, **Multivac**; las dos consolas son oscuras y el segundo nombre se conserva porque está guardado en los ajustes. Las consultas escritas a Multivac se interpretan por palabras en `src/multivac/ask.ts`. Comparten datos (`src/components/useDashboard.ts`) y componentes; cambian las variables de `src/index.css` y la pantalla principal (`RadiantCenter` y `MultivacCenter`). Los iconos salen de `public/icon.svg` con `node tools/icons.mjs`.
 
 ## Planetas
 
