@@ -1,4 +1,4 @@
-import { core, getSettings } from '../db/core';
+import { core, GALLERY, getSettings } from '../db/core';
 import type { ColorSlot, HubApp } from '../models/types';
 import { appSchema } from '../validation/schemas';
 
@@ -34,7 +34,7 @@ export const SUGGESTED_APPS: HubApp[] = (
     ['atelier-journal', 'Atelier', 'Diario del proceso de cada pintura al óleo.', 'palette', 5],
   ] as [string, string, string, string, ColorSlot][]
 ).map(([appId, name, description, icon, color], order) =>
-  newApp({ appId, name, description, icon, color, url: `${BASE}${appId}/`, order }),
+  newApp({ appId, name, description, icon, color, url: `${BASE}${appId}/`, order, ...(appId === 'atelier-journal' ? { moons: [GALLERY] } : {}) }),
 );
 
 /** Solo la primera vez. Si después se elimina alguna, no vuelve a aparecer. */

@@ -9,6 +9,8 @@ const int = (min: number, max: number) =>
 const day = z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/), z.refine((v) => dateSchema.safeParse(v).success, 'no es una fecha válida'));
 const optionalDay = z.union([z.literal(''), day]);
 
+export const MAX_MOONS = 3;
+
 export const appSchema = z.object({
   appId: appIdSchema.check(z.refine((v) => v !== 'personal-hub', 'está reservado para el hub')),
   name: text(80),
@@ -22,6 +24,7 @@ export const appSchema = z.object({
   backupIntervalDays: int(0, 365),
   backupFormat: free(60),
   backupFormatVersion: free(20),
+  moons: z.optional(z.array(z.object({ name: text(24), url: urlSchema })).check(z.maxLength(MAX_MOONS))),
   createdAt: dateSchema,
   updatedAt: dateSchema,
 }) satisfies z.ZodMiniType<HubApp>;

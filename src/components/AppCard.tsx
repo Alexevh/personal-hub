@@ -1,7 +1,8 @@
 import { format, parseISO } from 'date-fns';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Moon } from 'lucide-react';
 import { relativeDay, toDay } from '../events/days';
 import { CONNECTION, isLinked } from '../integration/connection';
+import type { HubApp } from '../models/types';
 import { useHub, type AppView } from '../state/HubProvider';
 import { AppBadge } from './icons';
 import { buttonClass, Meter } from './ui';
@@ -18,6 +19,16 @@ export function ConnectionTag({ state }: { state: AppView['connection'] }) {
 }
 
 export const DemoTag = () => <span className="rounded-sm border border-line px-1.5 font-sans text-xs font-normal text-muted">Demostración</span>;
+
+/** Páginas asociadas a la app, como enlaces. */
+export function MoonLinks({ app, className = '' }: { app: HubApp; className?: string }) {
+  if (!app.moons?.length) return null;
+  return (
+    <p className={`flex flex-wrap gap-x-4 ${className}`}>
+      {app.moons.map((m) => <a key={m.url} href={m.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-brass hover:underline"><Moon size={14} aria-hidden />{m.name}<span className="sr-only"> de {app.name}, en una pestaña nueva</span></a>)}
+    </p>
+  );
+}
 
 export function AppCard({ app }: { app: AppView }) {
   const { today } = useHub();
@@ -41,6 +52,7 @@ export function AppCard({ app }: { app: AppView }) {
         </div>
       </div>
       <p className="mt-3 text-muted">{app.description}</p>
+      <MoonLinks app={app} className="mt-2" />
       {facts.length > 0 && <p className="mt-3 font-medium">{facts.join(' · ')}</p>}
       {progress !== null && (
         <div className="mt-2 flex items-center gap-3">

@@ -1,8 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { recentFeats } from '../cosmos/milestones';
 import type { Occurrence } from '../cosmos/schedule';
 import { PIXEL, useCosmos, type Rehearsal } from '../cosmos/useCosmos';
 import type { GlobalLevel } from '../missions/level';
+import { Moon } from '../planets/Moon';
 import { Planet } from '../planets/Planet';
 import { PlanetMenu } from '../planets/PlanetMenu';
 import { Ships } from '../planets/Ships';
@@ -146,6 +147,15 @@ export function Galaxy({ worlds, level, onEvent }: { worlds: World[]; level: Glo
           <span className={`block font-math text-sm leading-tight italic ${world.drift !== null ? 'text-danger' : 'text-[#b3cfe0]'}`}>{describe(world)}</span>
         </button>
       ))}
+      {nodes.flatMap(({ world, x, y }) =>
+        // Del lado de adentro del mapa, para que el nombre no se salga del borde.
+        (world.app.moons ?? []).map((moon, i) => (
+          <a key={`${world.app.appId}-${i}`} href={moon.url} target="_blank" rel="noopener" aria-label={`${moon.name}, luna de ${world.app.name}: abrir en una pestaña nueva`} className={`moon ${x > CENTER.x ? 'moon-left' : ''}`} style={{ left: `${x}%`, top: `${y}%`, '--i': i } as CSSProperties}>
+            <Moon name={moon.name} />
+            <span>{moon.name}</span>
+          </a>
+        )),
+      )}
       <canvas ref={front} {...layer} data-cosmos="front" />
       {selected && <PlanetMenu world={selected.world} partners={partners} x={selected.x} y={selected.y} onClose={close} />}
       {worlds.length > MAX_WORLDS && <p className="absolute right-0 bottom-0 text-sm text-muted">Y {worlds.length - MAX_WORLDS} más en las fichas.</p>}

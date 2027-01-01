@@ -1,14 +1,14 @@
-import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Power, Radar, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, LayoutGrid, Moon as MoonIcon, Pencil, Plus, Power, Radar, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { StoredManifest } from '../../packages/hub-client/src/schema';
 import { ConnectionTag, DemoTag } from '../components/AppCard';
 import { AppBadge, AppGlyph, ICONS } from '../components/icons';
 import { Button, EmptyState, Field, IconButton, Modal, PageHeader, Panel } from '../components/ui';
-import type { ColorSlot, HubApp } from '../models/types';
+import type { ColorSlot, HubApp, Moon } from '../models/types';
 import { deleteApp, freeColor, moveApp, newApp, saveApp, slugify, SUGGESTED_APPS } from '../services/apps';
 import { errorMessage, useFeedback } from '../state/Feedback';
 import { useHub, type AppView } from '../state/HubProvider';
-import { appSchema } from '../validation/schemas';
+import { appSchema, MAX_MOONS } from '../validation/schemas';
 
 const COLORS = ['Azul', 'Naranja', 'Esmeralda', 'Ámbar', 'Rosa', 'Verde', 'Violeta', 'Rojo'];
 
@@ -18,12 +18,14 @@ function AppForm({ initial, isNew, onClose }: { initial: HubApp; isNew: boolean;
   const [ownId, setOwnId] = useState(Boolean(initial.appId));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<HubApp>) => setApp((v) => ({ ...v, ...patch }));
+  const moons = app.moons ?? [];
+  const setMoon = (at: number, patch: Partial<Moon>) => set({ moons: moons.map((m, i) => (i === at ? { ...m, ...patch } : m)) });
   const isEmoji = !ICONS[app.icon] && !/^[\w-]*$/.test(app.icon);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const result = appSchema.safeParse(app);
+    const result = appSchema.safeParse({ ...app, moons: moons.length ? moons : undefined });
     if (!result.success) {
-      setErrors(Object.fromEntries(result.error.issues.map((i) => [String(i.path[0]), i.message])));
+      setErrors(Object.fromEntries(result.error.issues.map((i) => [i.path.join('.'), i.message])));
       return;
     }
     try {
@@ -41,6 +43,20 @@ function AppForm({ initial, isNew, onClose }: { initial: HubApp; isNew: boolean;
         <Field label="Dirección" hint="Se abre en una pestaña nueva." error={errors.url}>{(p) => <input {...p} type="url" className="input" placeholder="https://usuario.github.io/mi-app/" value={app.url} onChange={(e) => set({ url: e.target.value.trim() })} />}</Field>
         <Field label="Descripción" error={errors.description}>{(p) => <textarea {...p} rows={2} className="input" maxLength={300} value={app.description} onChange={(e) => set({ description: e.target.value })} />}</Field>
         <Field label="Identificador" hint={isNew ? 'Tiene que ser igual al appId que publica la aplicación. Después no se puede cambiar.' : 'Vincula esta ficha con lo que publica la aplicación. No se puede cambiar.'} error={errors.appId}>{(p) => <input {...p} className="input" disabled={!isNew} value={app.appId} onChange={(e) => { setOwnId(true); set({ appId: e.target.value }); }} />}</Field>
+        <fieldset>
+          <legend className="font-medium">Lunas</legend>
+          <p className="mb-2 text-sm text-muted">Páginas asociadas a esta aplicación. Son enlaces: no suman puntos ni actividad.</p>
+          {moons.map((m, i) => (
+            <div key={i} className="mb-3 flex items-start gap-2">
+              <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[9rem_1fr]">
+                <Field label={`Luna ${i + 1}`} error={errors[`moons.${i}.name`]}>{(p) => <input {...p} className="input" placeholder="Galería" maxLength={24} value={m.name} onChange={(e) => setMoon(i, { name: e.target.value })} />}</Field>
+                <Field label={`Enlace de la luna ${i + 1}`} error={errors[`moons.${i}.url`]}>{(p) => <input {...p} type="url" className="input" placeholder="https://" value={m.url} onChange={(e) => setMoon(i, { url: e.target.value.trim() })} />}</Field>
+              </div>
+              <IconButton label={`Quitar la luna ${i + 1}`} icon={Trash2} className="mt-7" onClick={() => set({ moons: moons.filter((_, at) => at !== i) })} />
+            </div>
+          ))}
+          {moons.length < MAX_MOONS && <Button icon={MoonIcon} onClick={() => set({ moons: [...moons, { name: '', url: '' }] })}>Agregar luna</Button>}
+        </fieldset>
         <fieldset>
           <legend className="mb-2 font-medium">Icono</legend>
           <div className="grid grid-cols-7 gap-1 sm:grid-cols-12">

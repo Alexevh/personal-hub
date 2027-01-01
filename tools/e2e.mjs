@@ -30,8 +30,21 @@ const URL_HUB = `${ORIGIN}/personal-hub/`;
 const browser = await chromium.launch({ channel: 'chrome' });
 const problems = [];
 
+const SHIFT = new Date(2026, 11, 30, 12).getTime() - Date.now();
 function watch(context) {
   context.setDefaultTimeout(8000);
+  // Siempre miércoles 30/12/2026: las misiones de la semana y del mes dependen del día en que se corre.
+  context.addInitScript((shift) => {
+    const Real = Date;
+    globalThis.Date = class extends Real {
+      constructor(...args) {
+        super(...(args.length ? args : [Real.now() + shift]));
+      }
+      static now() {
+        return Real.now() + shift;
+      }
+    };
+  }, SHIFT);
   context.on('weberror', (e) => problems.push(`excepción: ${e.error().message}`));
   context.on('console', (m) => m.type() === 'error' && problems.push(`consola: ${m.text()}`));
   context.on('request', (r) => {
@@ -81,6 +94,15 @@ const scenarios = {
       await button(page, 'Guardar').click();
       const row = page.getByRole('listitem').filter({ hasText: 'ejemplo.github.io/jardin' });
       await row.getByRole('button', { name: 'Editar' }).click();
+      await button(page, 'Agregar luna').click();
+      await button(page, 'Guardar').click();
+      await see(page, 'es obligatorio');
+      await page.getByLabel('Luna 1', { exact: true }).fill('Vivero');
+      await page.getByLabel('Enlace de la luna 1').fill('https://ejemplo.com/vivero');
+      await button(page, 'Guardar').click();
+      await page.getByRole('dialog').waitFor({ state: 'detached' });
+      await row.getByRole('button', { name: 'Editar' }).click();
+      assert.equal(await page.getByLabel('Luna 1', { exact: true }).inputValue(), 'Vivero');
       assert.equal(await page.getByLabel('Identificador').inputValue(), 'jardin');
       await page.getByLabel('Nombre').fill('Mi jardín');
       await button(page, 'Guardar').click();
@@ -271,6 +293,10 @@ const scenarios = {
     await page.keyboard.press('Escape');
     assert.equal(await galaxy.getByRole('dialog').count(), 0);
     assert(await worlds.first().evaluate((e) => e === document.activeElement), 'el foco vuelve al planeta');
+    const moon = galaxy.getByRole('link', { name: /^Galería, luna de Atelier/ });
+    assert.equal(await moon.getAttribute('href'), 'https://alexandreatelier.hyemintech.com/');
+    assert.equal(await moon.getAttribute('target'), '_blank');
+    await moon.click({ trial: true }); // Falla si el planeta u otra capa la tapa.
     await see(page, /la proyección aparece con cuatro semanas/);
     await page.getByRole('button', { name: /^Multivac/ }).click();
     const screen = page.getByRole('region', { name: 'Pantalla de Multivac' });
@@ -316,7 +342,7 @@ const scenarios = {
     };
     await loadDemo(page);
     // Uno en curso, de una visita anterior, y otro que terminó mientras tanto.
-    const now = Date.now();
+    const now = Date.now() + SHIFT;
     const going = { type: 'nebulosa', seed: 5, start: now - 100_000, duration: 400 };
     await page.evaluate((a) => sessionStorage.setItem('personal-hub:cosmos', JSON.stringify(a)), { active: [going, { type: 'cometa', seed: 3, start: now - 200_000, duration: 90 }], recent: [], nextAt: now + 600_000, seenAt: now - 60_000 });
     await page.reload();

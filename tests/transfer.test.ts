@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import Dexie from 'dexie';
 import { backupStatus } from '../src/backups/status';
-import { core, getSettings, patchSettings } from '../src/db/core';
+import { core, CoreDatabase, GALLERY, getSettings, patchSettings } from '../src/db/core';
 import type { BackupEntry } from '../src/models/types';
 import { deleteApp, freeColor, newApp, saveApp, seedApps, slugify, SUGGESTED_APPS } from '../src/services/apps';
 import { applyBackup, createBackup, parseBackup, resetHub, restoreSnapshot } from '../src/services/transfer';
@@ -24,6 +25,28 @@ describe('aplicaciones', () => {
     await expect(saveApp(app('uno', 'Otra'), true)).rejects.toThrow('Ya hay');
     await expect(saveApp({ ...app('dos'), url: 'javascript:alert(1)' }, true)).rejects.toThrow();
     expect((await core.apps.get('uno'))?.name).toBe('uno');
+  });
+
+  it('las lunas se validan y viajan en el respaldo', async () => {
+    const moon = { name: 'Galería', url: 'https://ejemplo.com/' };
+    await expect(saveApp({ ...app('uno'), moons: [{ ...moon, url: 'javascript:alert(1)' }] }, true)).rejects.toThrow();
+    await expect(saveApp({ ...app('uno'), moons: [moon, moon, moon, moon] }, true)).rejects.toThrow();
+    await saveApp({ ...app('uno'), moons: [moon] }, true);
+    const json = await createBackup(true);
+    await resetHub();
+    await applyBackup(parseBackup(json), 'replace', false);
+    expect((await core.apps.get('uno'))?.moons).toEqual([moon]);
+  });
+
+  it('quien ya usaba el hub recibe la galería como luna de Atelier, sin perder lo suyo', async () => {
+    const old = new Dexie('actualizacion');
+    old.version(2).stores({ apps: 'appId', missions: 'id', rewards: 'key, missionId', backups: 'id, appId', settings: 'id', snapshots: '++id' });
+    await old.table('apps').bulkAdd([app('atelier-journal', 'Mi taller'), app('uno')]);
+    old.close();
+    const now = new CoreDatabase('actualizacion');
+    expect(await now.apps.get('atelier-journal')).toMatchObject({ name: 'Mi taller', moons: [GALLERY] });
+    expect((await now.apps.get('uno'))?.moons).toBeUndefined();
+    now.close();
   });
 
   it('utilidades', () => {

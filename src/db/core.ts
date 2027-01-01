@@ -1,5 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { BackupEntry, HubApp, Mission, Reward, Settings, Snapshot } from '../models/types';
+import type { BackupEntry, HubApp, Mission, Moon, Reward, Settings, Snapshot } from '../models/types';
+
+/** Galería pública de pinturas, luna de fábrica de Atelier. */
+export const GALLERY: Moon = { name: 'Galería', url: 'https://alexandreatelier.hyemintech.com/' };
 
 /**
  * Datos propios del hub, separados de la base compartida `PersonalHub`:
@@ -15,7 +18,7 @@ export class CoreDatabase extends Dexie {
 
   constructor(name = 'PersonalHubCore') {
     super(name);
-    // Para cambiar el esquema: agregar version(3).stores(...).upgrade(...), sin tocar las anteriores.
+    // Para cambiar el esquema: agregar version(4).stores(...).upgrade(...), sin tocar las anteriores.
     this.version(1).stores({
       apps: 'appId',
       missions: 'id',
@@ -32,6 +35,15 @@ export class CoreDatabase extends Dexie {
         .equals('fitness-tracker')
         .and((app) => app.name === 'Avance')
         .modify({ name: 'Fitness Tracker' }),
+    );
+    // Las apps pueden tener lunas. La galería de pinturas entra como luna de Atelier.
+    this.version(3).upgrade((tx) =>
+      tx
+        .table<HubApp>('apps')
+        .where('appId')
+        .equals('atelier-journal')
+        .and((app) => !app.moons)
+        .modify({ moons: [GALLERY] }),
     );
   }
 }

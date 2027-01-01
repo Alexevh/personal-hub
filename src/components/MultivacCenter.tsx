@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { bucketByDay } from '../events/activity';
 import { dayRange, formatDay, relativeDay, shiftDay } from '../events/days';
 import { interpret, type Reading } from '../multivac/ask';
+import { MoonLinks } from './AppCard';
 import { buttonClass } from './ui';
 import { remaining, type DashboardData, type OpenMission, type World } from './useDashboard';
 
@@ -188,7 +189,7 @@ export function MultivacCenter({ data }: { data: DashboardData }) {
           return (
             <div key={app.appId} className="framed flex min-h-15 items-center gap-3 px-3 py-2">
               <span className={`lamp ${drift !== null ? 'alarm' : !linked ? '' : recent ? 'on' : 'idle'}`} aria-hidden />
-              <div className="min-w-0 flex-1"><h3 className="leading-tight wrap-anywhere">{app.name}</h3><p className="text-sm text-muted">{worldState(world)}</p></div>
+              <div className="min-w-0 flex-1"><h3 className="leading-tight wrap-anywhere">{app.name}</h3><p className="text-sm text-muted">{worldState(world)}</p><MoonLinks app={app} className="text-sm" /></div>
               {linked && <span className="digits" title="Eventos en los últimos 7 días"><span className="sr-only">Eventos en 7 días: </span>{two(Math.min(recent, 99))}</span>}
               <a href={app.url} target="_blank" rel="noopener" className={`${buttonClass()} px-2.5 text-sm uppercase`}>Abrir<span className="sr-only"> {app.name} en una pestaña nueva</span></a>
             </div>

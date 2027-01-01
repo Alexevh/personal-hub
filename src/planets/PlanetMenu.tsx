@@ -41,7 +41,7 @@ export function PlanetMenu({ world, partners, x, y, onClose }: { world: World; p
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose(true);
     const outside = (e: PointerEvent) => {
       const target = e.target as Element;
-      if (!ref.current?.contains(target) && !target.closest('.world')) onClose(false);
+      if (!ref.current?.contains(target) && !target.closest('.world, .moon')) onClose(false);
     };
     document.addEventListener('keydown', key);
     document.addEventListener('pointerdown', outside);
@@ -80,6 +80,9 @@ export function PlanetMenu({ world, partners, x, y, onClose }: { world: World; p
           ) : <p className="border-t border-line pt-2 text-sm text-brass">Desarrollo completo.</p>}
         </>
       ) : <p className="mt-2 text-muted">{app.description} {CONNECTION[app.connection].hint} Cuando publique, el planeta empieza a poblarse.</p>}
+      {app.moons?.map((m) => (
+        <a key={m.url} href={m.url} target="_blank" rel="noopener" className="mt-1 flex items-center justify-between gap-2 border-t border-line pt-2 text-sm hover:text-brass"><span><span className="text-muted">Luna:</span> {m.name}</span><ExternalLink size={15} aria-hidden /><span className="sr-only">, se abre en una pestaña nueva</span></a>
+      ))}
       <div className="mt-3.5 flex flex-wrap gap-2">
         <a href={app.url} target="_blank" rel="noopener" className={`${buttonClass('primary')} flex-1`}>Ir a la aplicación<ExternalLink size={16} aria-hidden /></a>
         {last && <Link to={`/actividad?app=${app.appId}`} className={buttonClass()} aria-label={`Ver la actividad de ${app.name}`} title="Ver su actividad"><Scroll size={17} aria-hidden /></Link>}

@@ -103,6 +103,13 @@
 .planet { display: block; width: 144px; height: 144px; margin: 0 auto -26px; transition: filter 0.2s; }
 .world:hover .planet, .world[aria-expanded='true'] .planet { filter: brightness(1.2) drop-shadow(0 0 10px rgb(255 206 140 / 0.45)); }
 @media (max-width: 40rem) { .world { width: 6.6rem; font-size: 0.88rem; line-height: 1.15; margin: -54px 0 0 -3.3rem; } .planet { width: 108px; height: 108px; margin: 0 -2px -19px; } }
+/* Lunas: enlaces quietos junto al planeta. Por encima de .world:hover (5) y por debajo de la ficha (10). */
+.moon { --far: 60px; position: absolute; z-index: 6; display: flex; align-items: center; gap: 0.3rem; padding: 0.3rem; margin-left: var(--far); transform: translateY(calc(-50% - 46px + var(--i) * 34px)); font-size: 0.88rem; line-height: 1.1; white-space: nowrap; color: #cfdde6; text-shadow: 0 0 8px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); }
+.moon canvas { width: 30px; height: 30px; image-rendering: pixelated; transition: filter 0.2s; }
+.moon:hover { color: var(--brass); }
+.moon:hover canvas { filter: brightness(1.2) drop-shadow(0 0 7px rgb(255 206 140 / 0.6)); }
+.moon-left { flex-direction: row-reverse; margin-left: calc(var(--far) * -1); transform: translate(-100%, calc(-50% - 46px + var(--i) * 34px)); }
+@media (max-width: 40rem) { .moon { --far: 40px; font-size: 0.82rem; } }
 .route { stroke-dasharray: 300 6; animation: route 24s linear infinite; }
 @keyframes route { to { stroke-dashoffset: -306; } }
 

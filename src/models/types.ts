@@ -3,6 +3,12 @@ import type { StoredBackup } from '../../packages/hub-client/src/schema';
 /** Lugar en la paleta (1 a 8). Cada tema define su tono; el color identifica siempre a la misma app. */
 export type ColorSlot = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
+/** Enlace a una página relacionada con una app. No publica nada ni suma puntos. */
+export interface Moon {
+  name: string;
+  url: string;
+}
+
 export interface HubApp {
   /** Coincide con el `appId` que la app publica. No se puede cambiar después de crearla. */
   appId: string;
@@ -18,6 +24,8 @@ export interface HubApp {
   backupIntervalDays: number;
   backupFormat: string;
   backupFormatVersion: string;
+  /** Páginas asociadas: en el mapa son lunas del planeta. Sin valor, ninguna. */
+  moons?: Moon[];
   createdAt: string;
   updatedAt: string;
 }
