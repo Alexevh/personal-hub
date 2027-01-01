@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import { backupStatus } from '../src/backups/status';
-import { core, CoreDatabase, GALLERY, getSettings, patchSettings } from '../src/db/core';
+import { core, CoreDatabase, GALLERY, getSettings, patchSettings, RESUME } from '../src/db/core';
 import type { BackupEntry } from '../src/models/types';
 import { deleteApp, freeColor, newApp, saveApp, seedApps, slugify, SUGGESTED_APPS } from '../src/services/apps';
 import { applyBackup, createBackup, parseBackup, resetHub, restoreSnapshot } from '../src/services/transfer';
@@ -47,6 +47,26 @@ describe('aplicaciones', () => {
     expect(await now.apps.get('atelier-journal')).toMatchObject({ name: 'Mi taller', moons: [GALLERY] });
     expect((await now.apps.get('uno'))?.moons).toBeUndefined();
     now.close();
+  });
+
+  it('quien ya usaba el hub recibe el CV como luna de Portfolio Tracker, junto a las que tuviera', async () => {
+    const own = { name: 'Mía', url: 'https://ejemplo.com/' };
+    for (const [moons, expected] of [
+      [undefined, [RESUME]],
+      [[own], [own, RESUME]],
+      [[own, own, own], [own, own, own]],
+      [[{ ...RESUME, name: 'Mi CV' }], [{ ...RESUME, name: 'Mi CV' }]],
+    ]) {
+      await Dexie.delete('con-cv');
+      const old = new Dexie('con-cv');
+      old.version(3).stores({ apps: 'appId', missions: 'id', rewards: 'key, missionId', backups: 'id, appId', settings: 'id', snapshots: '++id' });
+      await old.table('apps').bulkAdd([{ ...app('investment-tracker'), ...(moons && { moons }) }, { ...app('atelier-journal'), moons: [] }]);
+      old.close();
+      const now = new CoreDatabase('con-cv');
+      expect((await now.apps.get('investment-tracker'))?.moons).toEqual(expected);
+      expect((await now.apps.get('atelier-journal'))?.moons).toEqual([]); // Quien quitó la Galería no la recibe de nuevo.
+      now.close();
+    }
   });
 
   it('utilidades', () => {

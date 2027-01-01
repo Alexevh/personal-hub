@@ -1,5 +1,5 @@
-import { core, GALLERY, getSettings } from '../db/core';
-import type { ColorSlot, HubApp } from '../models/types';
+import { core, GALLERY, getSettings, RESUME } from '../db/core';
+import type { ColorSlot, HubApp, Moon } from '../models/types';
 import { appSchema } from '../validation/schemas';
 
 export function newApp(patch: Partial<HubApp> & Pick<HubApp, 'appId'>): HubApp {
@@ -23,6 +23,7 @@ export function newApp(patch: Partial<HubApp> & Pick<HubApp, 'appId'>): HubApp {
 }
 
 const BASE = 'https://alexevh.github.io/';
+const MOONS: Record<string, Moon[]> = { 'atelier-journal': [GALLERY], 'investment-tracker': [RESUME] };
 
 /** Apps ya publicadas. El appId es el nombre del repositorio, y es el que cada una debe usar al integrarse. */
 export const SUGGESTED_APPS: HubApp[] = (
@@ -34,7 +35,7 @@ export const SUGGESTED_APPS: HubApp[] = (
     ['atelier-journal', 'Atelier', 'Diario del proceso de cada pintura al óleo.', 'palette', 5],
   ] as [string, string, string, string, ColorSlot][]
 ).map(([appId, name, description, icon, color], order) =>
-  newApp({ appId, name, description, icon, color, url: `${BASE}${appId}/`, order, ...(appId === 'atelier-journal' ? { moons: [GALLERY] } : {}) }),
+  newApp({ appId, name, description, icon, color, url: `${BASE}${appId}/`, order, ...(MOONS[appId] ? { moons: MOONS[appId] } : {}) }),
 );
 
 /** Solo la primera vez. Si después se elimina alguna, no vuelve a aparecer. */

@@ -293,10 +293,12 @@ const scenarios = {
     await page.keyboard.press('Escape');
     assert.equal(await galaxy.getByRole('dialog').count(), 0);
     assert(await worlds.first().evaluate((e) => e === document.activeElement), 'el foco vuelve al planeta');
-    const moon = galaxy.getByRole('link', { name: /^Galería, luna de Atelier/ });
-    assert.equal(await moon.getAttribute('href'), 'https://alexandreatelier.hyemintech.com/');
-    assert.equal(await moon.getAttribute('target'), '_blank');
-    await moon.click({ trial: true }); // Falla si el planeta u otra capa la tapa.
+    for (const [name, url] of [[/^Galería, luna de Atelier/, 'https://alexandreatelier.hyemintech.com/'], [/^CV, luna de Portfolio Tracker/, 'https://ceocv.hyemintech.com/']]) {
+      const moon = galaxy.getByRole('link', { name });
+      assert.equal(await moon.getAttribute('href'), url);
+      assert.equal(await moon.getAttribute('target'), '_blank');
+      await moon.click({ trial: true }); // Falla si el planeta u otra capa la tapa.
+    }
     await see(page, /la proyección aparece con cuatro semanas/);
     await page.getByRole('button', { name: /^Multivac/ }).click();
     const screen = page.getByRole('region', { name: 'Pantalla de Multivac' });

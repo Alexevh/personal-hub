@@ -22,7 +22,7 @@ Si todavía no tenés datos, **Configuración → Cargar la demostración** agre
 
 Al tocar un planeta se abre su ficha, con un resumen y el botón para ir a la aplicación.
 
-Un planeta puede tener hasta tres **lunas**: enlaces a páginas relacionadas, como la galería de pinturas junto a Atelier. Se abren con un clic y no suman puntos ni actividad. Se agregan en Aplicaciones, al editar la aplicación.
+Un planeta puede tener hasta tres **lunas**: enlaces a páginas relacionadas, como la galería de pinturas junto a Atelier o el CV junto a Portfolio Tracker. Se abren con un clic y no suman puntos ni actividad. Se agregan en Aplicaciones, al editar la aplicación.
 
 El planeta crece con la constancia, no con la cantidad de registros. Cada semana, el primer día con actividad suma 20 puntos, el segundo 10 y el tercero 5. Así una aplicación diaria avanza más que una semanal, pero ninguna se completa en pocos meses: con uso diario las naves llegan hacia septiembre y el anillo, el segundo año.
 
