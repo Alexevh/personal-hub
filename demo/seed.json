@@ -1,0 +1,75 @@
+{
+  "demo-dojo": {
+    "name": "Dojo de prueba",
+    "description": "App de ejemplo con niveles y XP propios.",
+    "icon": "swords",
+    "color": "#e34948",
+    "slot": 8,
+    "category": "karate",
+    "gamified": true,
+    "action": "Entrenamiento",
+    "options": [
+      "Entrenamiento de karate completado",
+      "Sesión de kata",
+      "Kumite con el grupo"
+    ],
+    "history": [
+      { "daysAgo": 0, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 1, "description": "Sesión de kata" },
+      { "daysAgo": 3, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 7, "description": "Kumite con el grupo" },
+      { "daysAgo": 9, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 11, "description": "Sesión de kata" },
+      { "daysAgo": 15, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 18, "description": "Kumite con el grupo" },
+      { "daysAgo": 22, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 25, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 29, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 32, "description": "Sesión de kata" },
+      { "daysAgo": 36, "description": "Kumite con el grupo" },
+      { "daysAgo": 39, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 43, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 46, "description": "Sesión de kata" },
+      { "daysAgo": 50, "description": "Kumite con el grupo" },
+      { "daysAgo": 53, "description": "Entrenamiento de karate completado" },
+      { "daysAgo": 57, "description": "Entrenamiento de karate completado" }
+    ]
+  },
+  "demo-biblioteca": {
+    "name": "Biblioteca de prueba",
+    "description": "App de ejemplo sin niveles: solo publica objetivos y eventos.",
+    "icon": "scroll-text",
+    "color": "#1baf7a",
+    "slot": 3,
+    "category": "lectura",
+    "gamified": false,
+    "action": "Lectura",
+    "options": [
+      "Sesión de lectura registrada",
+      "Libro terminado",
+      "Reseña escrita"
+    ],
+    "history": [
+      { "daysAgo": 0, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 2, "description": "Libro terminado" },
+      { "daysAgo": 4, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 5, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 8, "description": "Reseña escrita" },
+      { "daysAgo": 10, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 13, "description": "Libro terminado" },
+      { "daysAgo": 16, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 20, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 23, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 26, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 30, "description": "Libro terminado" },
+      { "daysAgo": 33, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 37, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 40, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 44, "description": "Libro terminado" },
+      { "daysAgo": 47, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 51, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 55, "description": "Sesión de lectura registrada" },
+      { "daysAgo": 58, "description": "Libro terminado" }
+    ]
+  }
+}
